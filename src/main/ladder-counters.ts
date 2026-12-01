@@ -176,9 +176,10 @@ export const ladderCounters = (
     const sr = f.sr;
     if (sr && c.downshifts !== undefined) {
       if (hard) bump(c, "srHardBrakeFrames");
-      if (hard && Math.min(sr[0], sr[1]) < LOCK_SLIP)
+      // Axle lock = both wheels under the threshold; a single wheel is the unloaded inside one.
+      if (hard && Math.max(sr[0], sr[1]) < LOCK_SLIP)
         bump(c, "lockFramesFront");
-      if (hard && Math.min(sr[2], sr[3]) < LOCK_SLIP) bump(c, "lockFramesRear");
+      if (hard && Math.max(sr[2], sr[3]) < LOCK_SLIP) bump(c, "lockFramesRear");
       if (f.thr > EXIT_THROTTLE && Math.abs(f.str) > STEER_ON) {
         bump(c, "exitFrames");
         if (Math.abs(sr[0] - sr[1]) > SPIN_ASYMMETRY)

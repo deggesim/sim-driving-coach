@@ -63,6 +63,15 @@ assert.equal(gripping.srHardBrakeFrames, 10);
 assert.equal(gripping.lockFramesFront, 0);
 assert.equal(gripping.lockFramesRear, 0);
 
+// One wheel alone is not an axle lock: the unloaded inside rear wheel under
+// trail braking (Alfa 156, Salzburgring, 2026-12-01) must not read as rear lock.
+const oneWheel = zone0(run(10, { brk: 0.4, sr: [-0.05, -0.05, -0.4, -0.02] }));
+assert.equal(oneWheel.lockFramesRear, 0);
+assert.equal(oneWheel.lockFramesFront, 0);
+// Both rear wheels locked still counts.
+const bothRear = zone0(run(10, { brk: 0.8, sr: [-0.05, -0.05, -0.4, -0.4] }));
+assert.equal(bothRear.lockFramesRear, 10);
+
 // ABS frames are counted inside the hard-brake frames only.
 const abs = zone0(run(4, { brk: 0.8, abs: 1 }, []));
 assert.equal(abs.hardBrakeFrames, 4);
