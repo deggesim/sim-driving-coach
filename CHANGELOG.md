@@ -1,3 +1,11 @@
+## [2.8.1](https://github.com/deggesim/sim-driving-coach/compare/v2.8.0...v2.8.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **r3e:** conta il bloccaggio d'asse solo con entrambe le ruote ([#39](https://github.com/deggesim/sim-driving-coach/issues/39)) ([afa99d7](https://github.com/deggesim/sim-driving-coach/commit/afa99d702cdb7217b8b82f08695a9d0d14db9a2b))
+* **updater:** registra update:pending anche quando l'updater è spento ([#40](https://github.com/deggesim/sim-driving-coach/issues/40)) ([32dea9e](https://github.com/deggesim/sim-driving-coach/commit/32dea9ec46e2b23f772666d1cbc06e4188ed9380))
+
 # [2.8.0](https://github.com/deggesim/sim-driving-coach/compare/v2.7.2...v2.8.0) (2026-11-25)
 
 
