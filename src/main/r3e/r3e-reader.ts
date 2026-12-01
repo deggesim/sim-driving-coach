@@ -119,6 +119,7 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
   let currentLayout = "";
   let currentLayoutLength = 0;
   let tyreWindowLogged = false; // one compound line per reader start
+  let lastBiasLogged = -1; // brake-bias check, one line per change (-1 = none yet; NaN would never compare true)
 
   const cleanup = (): void => {
     if (kernel32 && viewPtr) kernel32.UnmapViewOfFile(viewPtr);
@@ -463,6 +464,15 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
       }
 
       const { ext, ...frame } = parseFrame(buf);
+      // Check of the setup-export sign: r3e.h says SHM brake_bias = share toward the REAR.
+      // Compare it with the "front/rear" pair the app shows for the same garage setting.
+      const bias = readFloat(buf, "BrakeBias");
+      if (bias >= 0 && Math.abs(bias - lastBiasLogged) > 0.0005) {
+        lastBiasLogged = bias;
+        console.log(
+          `[R3E] brake bias SHM: dietro ${(bias * 100).toFixed(1)}% / davanti ${((1 - bias) * 100).toFixed(1)}%`,
+        );
+      }
       if (!tyreWindowLogged && frame.carSpeed > 30) {
         tyreWindowLogged = true;
         const w = ["FL", "FR", "RL", "RR"] as const;
@@ -693,6 +703,7 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
     start: () => {
       stopped = false;
       tyreWindowLogged = false;
+      lastBiasLogged = -1;
       if (isMock) startMock();
       else tryConnect();
     },
