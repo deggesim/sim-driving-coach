@@ -4,12 +4,16 @@ import type { UpdateProgress } from "../shared/types.js";
 
 // shortcut: checks once at startup only, no periodic polling — add a timer if sessions run for days.
 export const initUpdater = (getWindow: () => BrowserWindow | null) => {
+  let pendingVersion: string | null = null;
+  // The renderer may mount after the (fast) check resolved: let it ask for the state.
+  // Registered before the early return: the renderer asks even where the updater is off.
+  ipcMain.handle("update:pending", () => pendingVersion);
+
   // Dev builds have no app-update.yml; the portable exe cannot self-replace.
   if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_FILE) return;
 
   const { autoUpdater } = electronUpdater;
   autoUpdater.autoDownload = false; // download only after the user confirms
-  let pendingVersion: string | null = null;
 
   const send = (channel: string, payload: unknown) =>
     getWindow()?.webContents.send(channel, payload);
@@ -33,8 +37,6 @@ export const initUpdater = (getWindow: () => BrowserWindow | null) => {
     send("update:error", { message: err.message }),
   );
 
-  // The renderer may mount after the (fast) check resolved: let it ask for the state.
-  ipcMain.handle("update:pending", () => pendingVersion);
   ipcMain.handle("update:download", () =>
     autoUpdater.downloadUpdate().then(() => undefined),
   );
