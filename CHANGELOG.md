@@ -1,3 +1,10 @@
+## [2.8.2](https://github.com/deggesim/sim-driving-coach/compare/v2.8.1...v2.8.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **r3e:** settori per singolo tratto e canali gomme N/D omessi ([#41](https://github.com/deggesim/sim-driving-coach/issues/41)) ([da00510](https://github.com/deggesim/sim-driving-coach/commit/da005103198e7b9fbc14f1c7fb5231743cecaee6))
+
 ## [2.8.1](https://github.com/deggesim/sim-driving-coach/compare/v2.8.0...v2.8.1) (2026-12-01)
 
 
