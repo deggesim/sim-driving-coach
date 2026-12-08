@@ -40,6 +40,7 @@ const AnalysisHeader = ({
   const laps = useSessionStore((s) => s.laps);
   const setups = useSessionStore((s) => s.setups);
   const analyses = useSessionStore((s) => s.analyses);
+  const working = useSessionStore((s) => s.working);
   const activeSetupId = useSessionStore((s) => s.activeSetupId);
 
   const [leaderboardMode, setLeaderboardMode] = useState(
@@ -69,8 +70,13 @@ const AnalysisHeader = ({
 
   const canAnalyze = !!session && !(isLive && laps.length === 0);
   const showStart = isLive && !sessionActive;
+  // An analysis in flight would replace the row and hide the new comment.
   const feelHint = t(
-    analyses.length === 0 ? "header.feelNoAnalysis" : "header.feelHint",
+    analyses.length === 0
+      ? "header.feelNoAnalysis"
+      : working
+        ? "header.feelBusy"
+        : "header.feelHint",
   );
 
   const updateFlags = (next: {
@@ -147,7 +153,7 @@ const AnalysisHeader = ({
             size="sm"
             variant="secondary"
             onClick={onDriverFeel}
-            disabled={!canAnalyze || analyses.length === 0}
+            disabled={!canAnalyze || analyses.length === 0 || !!working}
             title={feelHint}
             aria-describedby="feel-hint"
           >

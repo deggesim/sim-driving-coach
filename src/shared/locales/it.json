@@ -488,7 +488,8 @@
     "flagsError": "Impossibile salvare le opzioni della sessione.",
     "feel": "Sensazioni di guida",
     "feelHint": "Descrivi cosa senti in macchina e ricevi una modifica di setup. Chiama l'API Claude.",
-    "feelNoAnalysis": "Esegui prima un'analisi: il consulto viene salvato come commento dell'ultima."
+    "feelNoAnalysis": "Esegui prima un'analisi: il consulto viene salvato come commento dell'ultima.",
+    "feelBusy": "Attendi la fine dell'analisi in corso."
   },
   "panel": {
     "opened": "Sessione aperta.",

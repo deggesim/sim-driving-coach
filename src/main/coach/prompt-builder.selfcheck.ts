@@ -1021,7 +1021,22 @@ assert.ok(
   assert.match(basePrompt, /Increase front brake bias/);
   assert.match(basePrompt, /not measured/);
   for (const text of [fp, dirOnly, basePrompt])
-    assert.doesNotMatch(text, /ladder|step \d|overview|Frezza/i);
+    assert.doesNotMatch(
+      text,
+      /ladder|\bstep\b|\barea\b|overview|Frezza|base correction/i,
+    );
+  // entry/exit counters are not split by corner speed
+  assert.match(
+    buildDriverFeelPrompt({
+      ...feelInput,
+      feel: { symptom: "over", phase: "entry", speed: "slow" },
+    }),
+    /3 of 8 corners \(all speeds\)/,
+  );
+  assert.match(
+    driverFeelSystemPrompt("en"),
+    /never call it a base correction/i,
+  );
   const ramp = buildDriverFeelPrompt({
     ...feelInput,
     game: "ams2",

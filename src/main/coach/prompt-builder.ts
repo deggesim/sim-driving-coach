@@ -819,10 +819,11 @@ const DRIVER_FEEL_BODY = `You are an expert race engineer. The driver has just t
 
 Write 2-4 sentences, radio tone, no bullet points, no headings.
 Propose ONLY the change given under "Proposal": never add a second change, never pick another lever.
-Cite the numbers given (telemetry corners, current value). Amount: with "one click" say one click; with "direction only" give the direction alone, never a figure; with a base correction use the figure written in its reason, if any.
+Cite the numbers given (telemetry corners, current value). Amount: with "one click" say one click; with "direction only" give the direction alone, never a figure; with an adjustment the data ask for first, use the figure written in its reason, if any.
 If the telemetry does not confirm the symptom, or does not measure it, say so plainly but still give the advice: the driver may feel what the data cannot show.
-When the proposal is a base correction: if the table remedy moves the lever the same way, say the correction also addresses the symptom; otherwise say it must be done first because the data show a concrete problem on that lever, and that the symptom should be judged again afterwards.
-If a base correction still to do is listed and differs from the proposal, add one sentence naming it as the adjustment still pending.
+When the proposal is an adjustment the data ask for first: if the table remedy moves the lever the same way, say the adjustment also addresses the symptom; otherwise say it must be done first because the data show a concrete problem on that lever, and that the symptom should be judged again afterwards.
+If a pending adjustment is listed and differs from the proposal, add one sentence naming it as the adjustment still to do.
+Never call it a base correction or a base setup: name the adjustment itself.
 Name the setup the advice is based on.
 Never write a word or sentence in all capitals (acronyms such as ABS, TC, PSI excepted).`;
 
@@ -858,7 +859,7 @@ export const buildDriverFeelPrompt = (input: {
   );
   if (d.kind === "base")
     lines.push(
-      `- Base correction: ${d.base.label} — ${d.base.reason}`,
+      `- Adjustment the data ask for first: ${d.base.label} — ${d.base.reason}`,
       `- Table remedy for the symptom on the same lever: ${d.remedy.text}`,
     );
   else
@@ -875,12 +876,13 @@ export const buildDriverFeelPrompt = (input: {
     "## Telemetry",
     typeof tm === "string"
       ? `${symptom} at ${FEEL_WORDS.phase[feel.phase]}: ${tm} by the telemetry`
-      : `${symptom} seen in ${tm.hits} of ${tm.corners} corners of this kind over the judged laps`,
+      : // entry/exit counters are not split by corner speed
+        `${symptom} seen in ${tm.hits} of ${tm.corners} corners${feel.phase === "mid" ? ` (${FEEL_WORDS.speed[feel.speed]})` : " (all speeds)"} over the judged laps`,
   );
   if (d.kind === "remedy" && d.base)
     lines.push(
       "",
-      "## Base correction still to do",
+      "## Pending adjustment",
       `${d.base.label} — ${d.base.reason}`,
     );
   lines.push("", "## Setup", input.setupLabel ?? "no setup loaded");

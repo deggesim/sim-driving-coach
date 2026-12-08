@@ -301,3 +301,31 @@ assert.equal(
   feelTelemetry({ symptom: "over", phase: "entry", speed: "slow" }, [Z({})]),
   "not available",
 );
+
+// Review fixes
+// ACE names it "Front Ride Height" (Chassis page)
+assert.ok(
+  leverParam("frontRideHeight", [P("Front Ride Height", "62.0 mm", "Chassis")]),
+);
+// a coast-locking fix belongs to the differential step too: base rule fires
+const ladder6 = ladder({
+  current: 6,
+  steps: [
+    {
+      n: 6,
+      label: "differential",
+      status: "fix",
+      reason: "close the coast ramp",
+    },
+  ],
+});
+assert.equal(
+  pickRemedy(
+    base({
+      feel: { symptom: "over", phase: "exit", speed: "slow" },
+      params: [P("Differential Coast", "39.2 %")],
+      ladder: ladder6,
+    }),
+  ).kind,
+  "base",
+);

@@ -184,12 +184,16 @@ export const useSessionStore = create<State>((set, get) => ({
   driverFeel: async (feel) => {
     const s = get();
     const last = s.analyses.at(-1);
-    if (!s.session || !last) return false;
-    const res = await window.electronAPI.sessionDriverFeel({
-      id: last.id,
-      game: s.session.game,
-      feel,
-    });
+    const fail = (reason?: string) => {
+      useIPCStore
+        .getState()
+        .setAppError(reason ?? rendererI18n.t("err.feelFailed"));
+      return false;
+    };
+    if (!s.session || !last) return fail();
+    const res = await window.electronAPI
+      .sessionDriverFeel({ id: last.id, game: s.session.game, feel })
+      .catch(() => ({ ok: false, reason: undefined, analysis: undefined }));
     if (res.ok && res.analysis) {
       const updated = res.analysis;
       set({
@@ -199,8 +203,7 @@ export const useSessionStore = create<State>((set, get) => ({
       });
       return true;
     }
-    set({ error: res.reason ?? rendererI18n.t("err.feelFailed") });
-    return false;
+    return fail(res.reason);
   },
 
   commentAnalysis: async (id, comment) => {

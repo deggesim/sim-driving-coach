@@ -488,7 +488,8 @@
     "flagsError": "Could not save the session options.",
     "feel": "Driving feel",
     "feelHint": "Describe what you feel in the car and get one setup change. Calls the Claude API.",
-    "feelNoAnalysis": "Run an analysis first: the answer is saved as a comment of the latest one."
+    "feelNoAnalysis": "Run an analysis first: the answer is saved as a comment of the latest one.",
+    "feelBusy": "Wait for the analysis in progress to finish."
   },
   "panel": {
     "opened": "Session opened.",

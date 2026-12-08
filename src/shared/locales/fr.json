@@ -488,7 +488,8 @@
     "flagsError": "Impossible d'enregistrer les options de la session.",
     "feel": "Ressenti de pilotage",
     "feelHint": "Décris ce que tu ressens dans la voiture et reçois un changement de setup. Appelle l'API Claude.",
-    "feelNoAnalysis": "Lance d'abord une analyse : la réponse est enregistrée comme commentaire de la dernière."
+    "feelNoAnalysis": "Lance d'abord une analyse : la réponse est enregistrée comme commentaire de la dernière.",
+    "feelBusy": "Attends la fin de l'analyse en cours."
   },
   "panel": {
     "opened": "Session ouverte.",

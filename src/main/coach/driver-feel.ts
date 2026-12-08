@@ -203,7 +203,7 @@ const MATCH: Record<LeverId, (p: SetupParam) => boolean> = {
   rearSpring: named(SPRING, REAR),
   frontWing: named(/front wing|splitter/i),
   rearWing: named(/rear wing|^wing angle$/i),
-  frontRideHeight: named(/^ride height/i, FRONT),
+  frontRideHeight: named(/^(front )?ride height/i, FRONT), // ACE: "Front Ride Height"
   frontArb: named(ARB, FRONT),
   rearArb: named(ARB, REAR),
   tc: (p) =>
@@ -288,7 +288,7 @@ const STEP_LEVERS: Record<number, LeverId[]> = {
   2: ["brakeBias"],
   3: ["engineBraking", "diffCoast"],
   5: ["frontCamber", "rearCamber"],
-  6: ["diffPower", "diffPreload"],
+  6: ["diffPower", "diffPreload", "diffCoast"], // step 6 may ask to close the coast ramp
 };
 const AREA_LEVERS: Record<number, LeverId[]> = {
   1: ["frontSpring", "rearSpring"],

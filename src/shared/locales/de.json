@@ -488,7 +488,8 @@
     "flagsError": "Die Sitzungsoptionen konnten nicht gespeichert werden.",
     "feel": "Fahrgefühl",
     "feelHint": "Beschreibe, was du im Auto spürst, und erhalte eine Setup-Änderung. Ruft die Claude-API auf.",
-    "feelNoAnalysis": "Führe zuerst eine Analyse aus: die Antwort wird als Kommentar der letzten gespeichert."
+    "feelNoAnalysis": "Führe zuerst eine Analyse aus: die Antwort wird als Kommentar der letzten gespeichert.",
+    "feelBusy": "Warte, bis die laufende Analyse abgeschlossen ist."
   },
   "panel": {
     "opened": "Sitzung geöffnet.",

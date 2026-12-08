@@ -25,9 +25,12 @@ export const DriverFeelModal = ({ show, onClose }: Props) => {
   const ask = async () => {
     if (!symptom || !phase || !speed) return;
     setBusy(true);
-    const ok = await driverFeel({ symptom, phase, speed });
-    setBusy(false);
-    if (ok) onClose();
+    // finally: a busy modal hides every way out, it must never stay busy.
+    try {
+      if (await driverFeel({ symptom, phase, speed })) onClose();
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (

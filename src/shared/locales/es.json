@@ -488,7 +488,8 @@
     "flagsError": "No se pudieron guardar las opciones de la sesión.",
     "feel": "Sensaciones de conducción",
     "feelHint": "Describe lo que sientes en el coche y recibe un cambio de setup. Llama a la API de Claude.",
-    "feelNoAnalysis": "Ejecuta primero un análisis: la respuesta se guarda como comentario del último."
+    "feelNoAnalysis": "Ejecuta primero un análisis: la respuesta se guarda como comentario del último.",
+    "feelBusy": "Espera a que termine el análisis en curso."
   },
   "panel": {
     "opened": "Sesión abierta.",
