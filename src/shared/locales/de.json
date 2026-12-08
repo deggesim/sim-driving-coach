@@ -747,7 +747,8 @@
     "anthropicKeyMissing": "Anthropic-API-Key nicht konfiguriert",
     "badScreenshotName": "Ungültiger Screenshot-Dateiname: {{name}}",
     "visionNoJson": "Claude Vision hat kein gültiges Setup-JSON geliefert. Versuche es erneut oder wähle besser lesbare Screenshots.",
-    "visionBadJson": "Antwort von Claude Vision nicht auswertbar (fehlerhaftes JSON). Versuche es erneut."
+    "visionBadJson": "Antwort von Claude Vision nicht auswertbar (fehlerhaftes JSON). Versuche es erneut.",
+    "feelFailed": "Beratung fehlgeschlagen"
   },
   "pdf": {
     "saveTitle": "Sitzungs-PDF speichern",
@@ -775,5 +776,42 @@
   "announce": {
     "opened": "Sitzung geöffnet: Auto {{car}}, Strecke {{track}}",
     "failed": "Achtung, die Sitzung konnte nicht geöffnet werden"
+  },
+  "feel": {
+    "symptom": {
+      "under": "Untersteuern",
+      "over": "Übersteuern"
+    },
+    "phase": {
+      "entry": "Kurveneingang",
+      "mid": "Kurvenmitte",
+      "exit": "Kurvenausgang"
+    },
+    "speed": {
+      "slow": "langsame",
+      "fast": "schnelle"
+    },
+    "comment": "Gefühl: {{symptom}} – {{phase}}, {{speed}} Kurven",
+    "none": "Für dieses Symptom ist im geladenen Setup keine Einstellung verfügbar (fehlend, am Ende des Bereichs oder nicht einstellbar: {{levers}})",
+    "lever": {
+      "engineBraking": "Motorbremse",
+      "brakeBias": "Bremsbalance",
+      "diffPreload": "Differenzial-Vorspannung",
+      "diffCoast": "Differenzialsperre im Schub",
+      "diffPower": "Differenzialsperre unter Last",
+      "frontToe": "Spur vorne",
+      "rearToe": "Spur hinten",
+      "frontSpring": "Federn vorne",
+      "rearSpring": "Federn hinten",
+      "frontWing": "Frontflügel",
+      "rearWing": "Heckflügel",
+      "frontRideHeight": "Bodenfreiheit vorne",
+      "frontArb": "Stabilisator vorne",
+      "rearArb": "Stabilisator hinten",
+      "tc": "Traktionskontrolle",
+      "frontLsRebound": "langsame Zugstufe vorne",
+      "frontCamber": "Sturz vorne",
+      "rearCamber": "Sturz hinten"
+    }
   }
 }

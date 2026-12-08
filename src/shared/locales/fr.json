@@ -747,7 +747,8 @@
     "anthropicKeyMissing": "Clé API Anthropic non configurée",
     "badScreenshotName": "Nom de fichier de capture non valide : {{name}}",
     "visionNoJson": "Claude Vision n'a pas renvoyé de JSON de setup valide. Réessaie ou sélectionne des captures plus lisibles.",
-    "visionBadJson": "Réponse de Claude Vision inexploitable (JSON mal formé). Réessaie."
+    "visionBadJson": "Réponse de Claude Vision inexploitable (JSON mal formé). Réessaie.",
+    "feelFailed": "La consultation a échoué"
   },
   "pdf": {
     "saveTitle": "Enregistrer le PDF de la session",
@@ -775,5 +776,42 @@
   "announce": {
     "opened": "Session ouverte : voiture {{car}}, circuit {{track}}",
     "failed": "Attention, impossible d'ouvrir la session"
+  },
+  "feel": {
+    "symptom": {
+      "under": "sous-virage",
+      "over": "survirage"
+    },
+    "phase": {
+      "entry": "entrée",
+      "mid": "milieu de virage",
+      "exit": "sortie"
+    },
+    "speed": {
+      "slow": "lents",
+      "fast": "rapides"
+    },
+    "comment": "Ressenti : {{symptom}} en {{phase}}, virages {{speed}}",
+    "none": "Aucun réglage disponible pour ce symptôme dans le setup chargé (absents, en butée ou non réglables : {{levers}})",
+    "lever": {
+      "engineBraking": "frein moteur",
+      "brakeBias": "répartition de freinage",
+      "diffPreload": "précharge du différentiel",
+      "diffCoast": "blocage en décélération du différentiel",
+      "diffPower": "blocage en accélération du différentiel",
+      "frontToe": "parallélisme avant",
+      "rearToe": "parallélisme arrière",
+      "frontSpring": "ressorts avant",
+      "rearSpring": "ressorts arrière",
+      "frontWing": "aileron avant",
+      "rearWing": "aileron arrière",
+      "frontRideHeight": "hauteur avant",
+      "frontArb": "barre antiroulis avant",
+      "rearArb": "barre antiroulis arrière",
+      "tc": "antipatinage",
+      "frontLsRebound": "détente lente avant",
+      "frontCamber": "carrossage avant",
+      "rearCamber": "carrossage arrière"
+    }
   }
 }
