@@ -369,6 +369,17 @@ export type SessionDetail = {
   activeSetupId?: number | null;
 };
 
+// --- Driver feel (the "Sensazioni di guida" consult) ---
+
+export type FeelSymptom = "under" | "over";
+export type FeelPhase = "entry" | "mid" | "exit";
+export type FeelSpeed = "slow" | "fast";
+export type DriverFeel = {
+  symptom: FeelSymptom;
+  phase: FeelPhase;
+  speed: FeelSpeed;
+};
+
 // --- Setup decoding ---
 
 export type SetupParam = {
