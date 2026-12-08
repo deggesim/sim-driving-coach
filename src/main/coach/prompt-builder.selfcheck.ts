@@ -302,6 +302,22 @@ assert.ok(aceLap.includes("slip ratio 0.020/0.030/0.120/0.110"));
 assert.ok(aceLap.includes("susp. travel 31.0/32.0/48.0/47.0 mm"));
 assert.ok(aceLap.includes("tyre temp. 88/90/85/84 °C"));
 
+// ACE never reports sectors: its laps must still reach the Laps block.
+const noSectors = buildSynthesisPrompt({
+  ...input,
+  laps: [
+    {
+      ...lapWith([zone({})]),
+      sector1: null,
+      sector2: null,
+      sector3: null,
+    },
+  ],
+});
+assert.ok(noSectors.includes("- Lap 1: "), "a lap without sectors is kept");
+assert.ok(!noSectors.includes("[S1:"), "no sector bracket without sectors");
+assert.ok(!noSectors.includes("excluded because"), "nothing is excluded");
+
 // AMS2 has rpm, which is what switches lap-recorder's extended block on, but no
 // per-wheel channels: they arrive as [0,0,0,0] and must be omitted rather than
 // printed as a measured zero.

@@ -428,6 +428,19 @@ const readString = (buf: Buffer, name: string, byteLen: number): string => {
 export const SHM_NAME = "$R3E";
 export const VERSION_MAJOR = 3;
 
+// Per-wheel arrays use -1 = N/A (r3e.h): a quartet with any value < 0 is
+// omitted whole, never passed on as a fake zero.
+const quartetOrUndefined = (q: number[]): number[] | undefined =>
+  q.some((v) => v < 0) ? undefined : q;
+
+// SectorTimes*Self are cumulative from the lap start (live DB 2026-12-08: S3
+// equalled the lap time on 68/68 laps); split into per-sector times, -1 = N/A,
+// also when the previous split is missing.
+const splitSectors = (cum: number[]): number[] =>
+  cum.map((t, i) =>
+    i === 0 || t <= 0 ? t : cum[i - 1] > 0 ? t - cum[i - 1] : -1,
+  );
+
 export {
   OFFSETS,
   STRUCT_SIZE_KNOWN,
@@ -438,4 +451,6 @@ export {
   readFloatArray,
   readDoubleArray,
   readString,
+  quartetOrUndefined,
+  splitSectors,
 };

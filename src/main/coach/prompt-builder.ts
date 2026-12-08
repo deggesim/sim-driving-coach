@@ -599,23 +599,23 @@ const buildSessionContext = (input: SessionPromptInput): string => {
     setups.map((s) => [s.id, s.setup.name ?? s.setup.carFound]),
   );
 
-  // Laps missing any sector time cannot be valid - exclude them from analysis.
-  const analyzableLaps = laps.filter(
-    (l) => l.sector1 != null && l.sector2 != null && l.sector3 != null,
-  );
+  // A lap without a time (R3E invalid laps: -1) cannot be analysed. Sectors are
+  // optional: ACE never reports them.
+  const analyzableLaps = laps.filter((l) => l.lap_time > 0);
 
   if (analyzableLaps.length > 0) {
     parts.push(`## Laps`);
     for (const lap of analyzableLaps) {
-      const s1 = formatLapTime(lap.sector1!);
-      const s2 = formatLapTime(lap.sector2!);
-      const s3 = formatLapTime(lap.sector3!);
+      const sectors =
+        lap.sector1 != null && lap.sector2 != null && lap.sector3 != null
+          ? ` [S1:${formatLapTime(lap.sector1)} S2:${formatLapTime(lap.sector2)} S3:${formatLapTime(lap.sector3)}]`
+          : "";
       const valid = lap.valid ? "✓" : "✗";
       const setupLabel =
         lap.setup_id != null ? setupNameById.get(lap.setup_id) : undefined;
       const setupTag = setupLabel != null ? ` [setup "${setupLabel}"]` : "";
       parts.push(
-        `- Lap ${lap.lap_number}: ${formatLapTime(lap.lap_time)} [S1:${s1} S2:${s2} S3:${s3}] ${valid}${setupTag}`,
+        `- Lap ${lap.lap_number}: ${formatLapTime(lap.lap_time)}${sectors} ${valid}${setupTag}`,
       );
       if (lap.zones_json) {
         try {
@@ -644,7 +644,7 @@ const buildSessionContext = (input: SessionPromptInput): string => {
     const excluded = laps.length - analyzableLaps.length;
     if (excluded > 0)
       parts.push(
-        `*(${excluded} lap(s) excluded because they lack a sector time)*`,
+        `*(${excluded} lap(s) excluded because they have no lap time)*`,
       );
     parts.push("");
   }

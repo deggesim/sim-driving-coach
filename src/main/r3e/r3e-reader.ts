@@ -6,7 +6,6 @@
  *   disconnected()              - R3E shared memory lost
  *   frame(data: R3EFrame)       - Every 16ms poll
  *   lapComplete(lapData)        - Lap boundary detected
- *   sectorComplete(n, time)     - Sector boundary detected
  *
  * Auto-enters mock mode on non-Windows or when { mock: true }.
  */
@@ -23,6 +22,8 @@ import {
   readFloatArray,
   readDoubleArray,
   readString,
+  quartetOrUndefined,
+  splitSectors,
 } from "./r3e-struct.js";
 import {
   POLL_INTERVAL_MS,
@@ -76,11 +77,12 @@ export type R3EReader = {
 type FrameExt = {
   gLat: number;
   gLon: number;
-  tp: number[];
   sr: number[];
   sus: number[];
-  tt: number[];
-} & Pick<CompactFrame, "tti" | "ttc" | "tto" | "ttcold" | "rh" | "wl" | "fuel">;
+} & Pick<
+  CompactFrame,
+  "tp" | "tt" | "tti" | "ttc" | "tto" | "ttcold" | "rh" | "wl" | "fuel"
+>;
 
 type ParsedFrame = R3EFrame & { ext: FrameExt };
 
@@ -111,7 +113,6 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
 
   let firstPoll = true; // log version on first successful poll
   let lastCompletedLaps = -1;
-  let lastTrackSector = -1;
   let lapFrames: CompactFrame[] = [];
   let pitFrames: CompactFrame[] = [];
   let currentCar = "";
@@ -170,11 +171,10 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
 
     // TirePressure is kPa with -1 = N/A (r3e.h). Converted to PSI so the `tp`
     // channel carries one unit for all three games; a quartet with any -1 is
-    // dropped whole rather than printed as a fake 0 PSI downstream.
-    const rawPressure = readFloatArray(buf, "TirePressure", 4);
-    const tirePressure = rawPressure.some((v) => v < 0)
-      ? [0, 0, 0, 0]
-      : rawPressure.map((v) => v * 0.145038);
+    // omitted whole rather than passed on as a fake 0 PSI downstream.
+    const tirePressure = quartetOrUndefined(
+      readFloatArray(buf, "TirePressure", 4),
+    )?.map((v) => v * 0.145038);
 
     // Suspension deflection is metres, same scale as ACE suspensionTravel.
     const suspDeflection = readDoubleArray(
@@ -186,18 +186,19 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
     // Player_RideHeight is assumed to be metres (r3e.h gives no unit); to be
     // checked live. TireLoad is N. A quartet with any value < 0 (-1 = N/A) is
     // omitted whole, never shown as a fake zero.
-    const quartetOrUndefined = (q: number[]): number[] | undefined =>
-      q.some((v) => v < 0) ? undefined : q;
     const rideHeight = quartetOrUndefined(
       readDoubleArray(buf, "Player_RideHeight", 4),
     );
     const wheelLoad = quartetOrUndefined(readFloatArray(buf, "TireLoad", 4));
     const fuelLeft = readFloat(buf, "FuelLeft");
 
-    const rawTyreTemp = [tireTempFL, tireTempFR, tireTempRL, tireTempRR];
-    const tyreTemp = rawTyreTemp.some((v) => v < 0)
-      ? [0, 0, 0, 0] // -1 = no sensor, same convention as brake temps
-      : rawTyreTemp;
+    // -1 = no sensor: the channel is omitted, not sent as zeros.
+    const tyreTemp = quartetOrUndefined([
+      tireTempFL,
+      tireTempFR,
+      tireTempRL,
+      tireTempRR,
+    ]);
 
     // local_g_force is already in g; local axes are +X=left, +Y=up, +Z=back,
     // so X is lateral and Z longitudinal. Zones keep max|.|, so sign is moot.
@@ -291,13 +292,13 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
       ext: {
         gLat,
         gLon,
-        tp: tirePressure,
+        ...(tirePressure && { tp: tirePressure }),
         sr: slipRatio,
         sus: suspDeflection,
         ...(rideHeight && { rh: rideHeight }),
         ...(wheelLoad && { wl: wheelLoad }),
         ...(fuelLeft >= 0 && { fuel: fuelLeft }),
-        tt: tyreTemp,
+        ...(tyreTemp && { tt: tyreTemp }),
         ...surfaceTemps(innerTemps, surface("Center"), outerTemps),
         ...(coldTemps.every((v) => v > 0) && { ttcold: coldTemps }),
       },
@@ -345,20 +346,6 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
       if (!pit) logChannels("R3E", lapFrames.at(-1));
     }
 
-    // Sector boundary
-    if (frame.trackSector !== lastTrackSector && lastTrackSector >= 0) {
-      const sectorTimes = frame.sectorTimesCurrentSelf;
-      const completedSector = lastTrackSector;
-      if (sectorTimes[completedSector] > 0) {
-        emitter.emit(
-          "sectorComplete",
-          completedSector,
-          sectorTimes[completedSector],
-        );
-      }
-    }
-    lastTrackSector = frame.trackSector;
-
     // Lap boundary
     if (frame.completedLaps !== lastCompletedLaps && lastCompletedLaps !== -1) {
       console.log(
@@ -374,7 +361,7 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
       const lapData = {
         lapNumber: frame.completedLaps,
         lapTime: frame.lapTimePreviousSelf,
-        sectorTimes: [...frame.sectorTimesCurrentSelf],
+        sectorTimes: splitSectors(frame.sectorTimesCurrentSelf),
         frames: [...lapFrames],
         pitFrames,
         car: currentCar,
@@ -681,10 +668,7 @@ export const createR3EReader = (options: R3EReaderOptions = {}): R3EReader => {
         : mockLapDist < trackLength * 0.66
           ? 1
           : 2;
-    if (newSector !== mockSector) {
-      emitter.emit("r3e:sectorComplete", mockSector, 30 + Math.random() * 2);
-      mockSector = newSector;
-    }
+    mockSector = newSector;
 
     const frame = generateMockFrame(mockLapDist, trackLength);
     emitter.emit("r3e:frame", frame);
