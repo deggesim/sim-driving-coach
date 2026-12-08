@@ -485,7 +485,10 @@
     "leaderboardHint": "Gomme fisse a 85 °C: pressioni e campanatura non valutabili.",
     "fixedSetup": "Setup fisso",
     "fixedSetupHint": "Si valutano solo bilanciamento e pressione dei freni, gli unici parametri modificabili.",
-    "flagsError": "Impossibile salvare le opzioni della sessione."
+    "flagsError": "Impossibile salvare le opzioni della sessione.",
+    "feel": "Sensazioni di guida",
+    "feelHint": "Descrivi cosa senti in macchina e ricevi una modifica di setup. Chiama l'API Claude.",
+    "feelNoAnalysis": "Esegui prima un'analisi: il consulto viene salvato come commento dell'ultima."
   },
   "panel": {
     "opened": "Sessione aperta.",
@@ -812,6 +815,12 @@
       "frontLsRebound": "estensione lenta anteriore",
       "frontCamber": "campanatura anteriore",
       "rearCamber": "campanatura posteriore"
-    }
+    },
+    "title": "Sensazioni di guida",
+    "symptomLabel": "Sintomo",
+    "phaseLabel": "Dove",
+    "speedLabel": "Tipo di curva",
+    "ask": "Chiedi",
+    "cancel": "Annulla"
   }
 }

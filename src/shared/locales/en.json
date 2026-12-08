@@ -485,7 +485,10 @@
     "leaderboardHint": "Tyres fixed at 85 °C: pressures and camber cannot be assessed.",
     "fixedSetup": "Fixed setup",
     "fixedSetupHint": "Only brake bias and brake pressure are assessed, the only adjustable parameters.",
-    "flagsError": "Could not save the session options."
+    "flagsError": "Could not save the session options.",
+    "feel": "Driving feel",
+    "feelHint": "Describe what you feel in the car and get one setup change. Calls the Claude API.",
+    "feelNoAnalysis": "Run an analysis first: the answer is saved as a comment of the latest one."
   },
   "panel": {
     "opened": "Session opened.",
@@ -812,6 +815,12 @@
       "frontLsRebound": "front slow rebound",
       "frontCamber": "front camber",
       "rearCamber": "rear camber"
-    }
+    },
+    "title": "Driving feel",
+    "symptomLabel": "Symptom",
+    "phaseLabel": "Where",
+    "speedLabel": "Corner type",
+    "ask": "Ask",
+    "cancel": "Cancel"
   }
 }

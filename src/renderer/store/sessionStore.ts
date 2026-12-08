@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { rendererI18n } from "../i18n";
 import { useIPCStore } from "./ipcStore";
 import type {
+  DriverFeel,
   GameSource,
   LapRow,
   SessionAnalysisRow,
@@ -40,6 +41,8 @@ type State = {
   setDetail: (detail: SessionDetail | null, mode: ViewMode) => void;
   deleteAnalysis: (id: number) => Promise<void>;
   commentAnalysis: (id: number, comment: string) => Promise<void>;
+  // "Sensazioni di guida" on the latest analysis; true when the comment was saved.
+  driverFeel: (feel: DriverFeel) => Promise<boolean>;
   // Fires the Level-2 deep-dive. Resolves as soon as main accepts the request:
   // the text arrives through the analysisStart/analysisDone push channels.
   expandAnalysis: (id: number) => Promise<void>;
@@ -176,6 +179,28 @@ export const useSessionStore = create<State>((set, get) => ({
         version: s.analyses.find((a) => a.id === id)?.version ?? id,
       }),
     );
+  },
+
+  driverFeel: async (feel) => {
+    const s = get();
+    const last = s.analyses.at(-1);
+    if (!s.session || !last) return false;
+    const res = await window.electronAPI.sessionDriverFeel({
+      id: last.id,
+      game: s.session.game,
+      feel,
+    });
+    if (res.ok && res.analysis) {
+      const updated = res.analysis;
+      set({
+        analyses: get().analyses.map((a) =>
+          a.id === updated.id ? updated : a,
+        ),
+      });
+      return true;
+    }
+    set({ error: res.reason ?? rendererI18n.t("err.feelFailed") });
+    return false;
   },
 
   commentAnalysis: async (id, comment) => {

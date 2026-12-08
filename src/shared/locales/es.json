@@ -485,7 +485,10 @@
     "leaderboardHint": "Neumáticos fijos a 85 °C: presiones y caída no evaluables.",
     "fixedSetup": "Setup fijo",
     "fixedSetupHint": "Solo se evalúan el reparto y la presión de frenos, los únicos parámetros modificables.",
-    "flagsError": "No se pudieron guardar las opciones de la sesión."
+    "flagsError": "No se pudieron guardar las opciones de la sesión.",
+    "feel": "Sensaciones de conducción",
+    "feelHint": "Describe lo que sientes en el coche y recibe un cambio de setup. Llama a la API de Claude.",
+    "feelNoAnalysis": "Ejecuta primero un análisis: la respuesta se guarda como comentario del último."
   },
   "panel": {
     "opened": "Sesión abierta.",
@@ -812,6 +815,12 @@
       "frontLsRebound": "extensión lenta delantera",
       "frontCamber": "caída delantera",
       "rearCamber": "caída trasera"
-    }
+    },
+    "title": "Sensaciones de conducción",
+    "symptomLabel": "Síntoma",
+    "phaseLabel": "Dónde",
+    "speedLabel": "Tipo de curva",
+    "ask": "Preguntar",
+    "cancel": "Cancelar"
   }
 }

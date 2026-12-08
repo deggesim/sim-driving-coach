@@ -485,7 +485,10 @@
     "leaderboardHint": "Pneus fixes à 85 °C : pressions et carrossage non évaluables.",
     "fixedSetup": "Setup fixe",
     "fixedSetupHint": "Seuls l'équilibre et la pression de freinage sont évalués, les seuls paramètres réglables.",
-    "flagsError": "Impossible d'enregistrer les options de la session."
+    "flagsError": "Impossible d'enregistrer les options de la session.",
+    "feel": "Ressenti de pilotage",
+    "feelHint": "Décris ce que tu ressens dans la voiture et reçois un changement de setup. Appelle l'API Claude.",
+    "feelNoAnalysis": "Lance d'abord une analyse : la réponse est enregistrée comme commentaire de la dernière."
   },
   "panel": {
     "opened": "Session ouverte.",
@@ -812,6 +815,12 @@
       "frontLsRebound": "détente lente avant",
       "frontCamber": "carrossage avant",
       "rearCamber": "carrossage arrière"
-    }
+    },
+    "title": "Ressenti de pilotage",
+    "symptomLabel": "Symptôme",
+    "phaseLabel": "Où",
+    "speedLabel": "Type de virage",
+    "ask": "Demander",
+    "cancel": "Annuler"
   }
 }

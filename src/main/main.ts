@@ -17,6 +17,7 @@ import { gunzipSync, gzipSync } from "zlib";
 import type {
   Alert,
   Deviation,
+  DriverFeel,
   GameFrame,
   GameSource,
   GameStatus,
@@ -1697,6 +1698,45 @@ const setupPipeline = (): void => {
         return { ok: false, reason: tm("err.commentFailed") };
       }
       return { ok: true, analysis };
+    },
+  );
+
+  // "Sensazioni di guida": one setup change, saved as a comment of the analysis.
+  ipcMain.handle(
+    "session:driverFeel",
+    async (
+      _event,
+      { id, game, feel }: { id: number; game: GameSource; feel: DriverFeel },
+    ) => {
+      const valid =
+        ["under", "over"].includes(feel?.symptom) &&
+        ["entry", "mid", "exit"].includes(feel?.phase) &&
+        ["slow", "fast"].includes(feel?.speed);
+      if (!valid) return { ok: false, reason: tm("err.feelFailed") };
+
+      const apiKey = getAnthropicApiKey();
+      if (!apiKey) return { ok: false, reason: tm("err.noApiKey") };
+      sessionCoach.updateApiKey(apiKey);
+      sessionCoach.updateCornerNames(buildCornerMap());
+
+      const sRow = db
+        .prepare(
+          `SELECT s.car AS car, s.track AS track, s.layout AS layout
+             FROM ${t("session_analyses", game)} a
+             JOIN ${t("sessions", game)} s ON s.id = a.session_id
+            WHERE a.id = ?`,
+        )
+        .get(id) as { car: string; track: string; layout: string } | undefined;
+      if (!sRow) return { ok: false, reason: tm("err.feelFailed") };
+      const analysis = await sessionCoach.driverFeel(
+        id,
+        game,
+        feel,
+        resolveNames(game, sRow.car, sRow.track, sRow.layout),
+      );
+      return analysis
+        ? { ok: true, analysis }
+        : { ok: false, reason: tm("err.feelFailed") };
     },
   );
 

@@ -485,7 +485,10 @@
     "leaderboardHint": "Reifen fest bei 85 °C: Drücke und Sturz nicht bewertbar.",
     "fixedSetup": "Festes Setup",
     "fixedSetupHint": "Bewertet werden nur Bremsbalance und Bremsdruck, die einzigen einstellbaren Parameter.",
-    "flagsError": "Die Sitzungsoptionen konnten nicht gespeichert werden."
+    "flagsError": "Die Sitzungsoptionen konnten nicht gespeichert werden.",
+    "feel": "Fahrgefühl",
+    "feelHint": "Beschreibe, was du im Auto spürst, und erhalte eine Setup-Änderung. Ruft die Claude-API auf.",
+    "feelNoAnalysis": "Führe zuerst eine Analyse aus: die Antwort wird als Kommentar der letzten gespeichert."
   },
   "panel": {
     "opened": "Sitzung geöffnet.",
@@ -812,6 +815,12 @@
       "frontLsRebound": "langsame Zugstufe vorne",
       "frontCamber": "Sturz vorne",
       "rearCamber": "Sturz hinten"
-    }
+    },
+    "title": "Fahrgefühl",
+    "symptomLabel": "Symptom",
+    "phaseLabel": "Wo",
+    "speedLabel": "Kurventyp",
+    "ask": "Fragen",
+    "cancel": "Abbrechen"
   }
 }

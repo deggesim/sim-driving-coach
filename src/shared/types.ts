@@ -635,6 +635,15 @@ export type ElectronAPI = {
     reason?: string;
     analysis?: SessionAnalysisRow;
   }>;
+  sessionDriverFeel: (params: {
+    id: number;
+    game: GameSource;
+    feel: DriverFeel;
+  }) => Promise<{
+    ok: boolean;
+    reason?: string;
+    analysis?: SessionAnalysisRow;
+  }>;
   sessionExpandAnalysis: (params: {
     analysisId: number;
     game: GameSource;
