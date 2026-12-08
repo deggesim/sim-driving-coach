@@ -305,6 +305,17 @@ const migrateSchema = (db: Database.Database): void => {
       // Colonna già esistente - ignorato
     }
   }
+  // v1: R3E sectors were stored cumulative (see splitSectors in r3e-struct.ts).
+  // Not idempotent, hence user_version. SET reads the row before the update.
+  if (db.pragma("user_version", { simple: true }) === 0)
+    db.transaction(() => {
+      db.prepare(
+        `UPDATE laps_r3e SET
+           sector2 = CASE WHEN sector1 > 0 AND sector2 > 0 THEN sector2 - sector1 END,
+           sector3 = CASE WHEN sector2 > 0 AND sector3 > 0 THEN sector3 - sector2 END`,
+      ).run();
+      db.pragma("user_version = 1");
+    })();
 };
 
 export const getDb = (userDataPath: string): Database.Database => {

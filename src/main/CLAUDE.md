@@ -80,7 +80,7 @@ values swapped between `gLat` and `gLon` mean the axis mapping is wrong.
 
 ## `r3e/`
 
-- **r3e-struct.ts** — R3E shared memory struct layout (`VERSION_MAJOR = 3`; `STRUCT_SIZE_KNOWN` ≈ 2012 bytes, mapped through `NumCars` — `DriverData[128]` is deliberately not mapped), Pack=4 alignment, auto-computed offsets, read helpers
+- **r3e-struct.ts** — R3E shared memory struct layout (`VERSION_MAJOR = 3`; `STRUCT_SIZE_KNOWN` ≈ 2012 bytes, mapped through `NumCars` — `DriverData[128]` is deliberately not mapped), Pack=4 alignment, auto-computed offsets, read helpers. `splitSectors`: `SectorTimes*Self` are **cumulative** from the lap start (S3 = lap time), so the reader splits them before `lapComplete`; laps saved before that fix are converted once by the `user_version` 1 migration in `db.ts` (asserted by `r3e-struct.selfcheck.ts`)
 - **r3e-reader.ts** — Opens `$R3E` via `koffi` + kernel32.dll, polls at 16ms, emits `frame`, `lapComplete`, `connected/disconnected`. Auto-enters mock mode on non-Windows. On the first frame above 30 km/h of every start it logs one `[R3E] mescola …` line (`formatTyreWindow` in `channel-log.ts`): compound (`TireSubtype*`/`TireType*`, e.g. `hard/prime`) and, per wheel, the game's own optimum / cold / hot tyre temperatures (`TireTemp_*_Optimal/Cold/Hot`) next to the centre temperature now. It is the reference for "are the tyres in their window": a hard compound can stay below it for many laps, which makes the pressure diagnosis (read after ~4 settled laps) unreliable
 - **r3e-data-loader.ts** — Loads `r3e-data.json` from the R3E Steam install; resolves numeric IDs → display names for car, track, and layout. Used in prompts and UI; DB always stores numeric IDs for R3E
 

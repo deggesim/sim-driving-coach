@@ -182,9 +182,8 @@ export const computeSessionStats = (input: ComputeStatsInput): SessionStats => {
     };
   });
 
-  const analyzableLapCount = laps.filter(
-    (l) => l.sector1 != null && l.sector2 != null && l.sector3 != null,
-  ).length;
+  // Same rule as the Laps block of prompt-builder: sectors are optional (ACE has none).
+  const analyzableLapCount = laps.filter((l) => l.lap_time > 0).length;
 
   // Trend heuristic: last-third vs first-third average lap time.
   // ponytail: 3-band heuristic; swap for linear regression if finer signal needed.
