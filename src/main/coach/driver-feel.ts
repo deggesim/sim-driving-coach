@@ -255,32 +255,38 @@ const AMS2_PAGES: Record<LeverId, string[]> = {
   rearWing: ["Chassis", "Front", "Rear"],
 };
 
-// R3E parameters each lever moves (both wheels together), for the end-of-range
-// check. Inverted: Brake Bias up = toward the rear; less camber = higher raw value.
+// R3E parameters each lever moves, for the end-of-range check: alternatives
+// (the car exports one of them), the parameters inside one moved together.
+// Inverted: Brake Bias up = toward the rear; less camber = higher raw value.
 // Diff power/coast, TC and engine braking have no certain direction: unchecked.
-const R3E_MOVES: Partial<Record<LeverId, { params: string[]; invert?: true }>> =
+const R3E_MOVES: Partial<Record<LeverId, { alts: string[][]; invert?: true }>> =
   {
-    brakeBias: { params: ["Brake Bias"], invert: true },
-    rearWing: { params: ["Wing Angle"] },
-    frontArb: { params: ["Anti Roll Bar Front"] },
-    rearArb: { params: ["Anti Roll Bar Rear"] },
-    frontSpring: { params: ["Springs Front Left", "Springs Front Right"] },
-    rearSpring: { params: ["Springs Rear Left", "Springs Rear Right"] },
+    brakeBias: { alts: [["Brake Bias"]], invert: true },
+    rearWing: { alts: [["Wing Angle"]] },
+    frontWing: { alts: [["Splitter"]] },
+    frontArb: { alts: [["Anti Roll Bar Front"]] },
+    rearArb: { alts: [["Anti Roll Bar Rear"]] },
+    frontSpring: { alts: [["Springs Front Left", "Springs Front Right"]] },
+    rearSpring: { alts: [["Springs Rear Left", "Springs Rear Right"]] },
     frontRideHeight: {
-      params: ["Ride Height Front Left", "Ride Height Front Right"],
+      alts: [["Ride Height Front Left", "Ride Height Front Right"]],
     },
-    frontLsRebound: { params: ["Rebound Front Left", "Rebound Front Right"] },
-    frontToe: { params: ["Toe In Front"] },
-    rearToe: { params: ["Toe In Rear"] },
+    frontLsRebound: { alts: [["Rebound Front Left", "Rebound Front Right"]] },
+    frontToe: {
+      alts: [["Toe In Front"], ["Toe In Front Left", "Toe In Front Right"]],
+    },
+    rearToe: {
+      alts: [["Toe In Rear"], ["Toe In Rear Left", "Toe In Rear Right"]],
+    },
     rearCamber: {
-      params: ["Camber Rear Left", "Camber Rear Right"],
+      alts: [["Camber Rear Left", "Camber Rear Right"]],
       invert: true,
     },
     frontCamber: {
-      params: ["Camber Front Left", "Camber Front Right"],
+      alts: [["Camber Front Left", "Camber Front Right"]],
       invert: true,
     },
-    diffPreload: { params: ["Differential Preload"] },
+    diffPreload: { alts: [["Differential Preload"]] },
   };
 
 // Levers owned by each ladder step / overview area.
@@ -305,11 +311,10 @@ const blockedOnR3e = (rem: Remedy, params: SetupParam[]): boolean => {
   const m = R3E_MOVES[rem.lever];
   if (!m) return false;
   const up = (rem.dir === "up") !== Boolean(m.invert);
-  const alt: Move[] = m.params.map((param) => ({
-    param,
-    dir: up ? "up" : "down",
-  }));
-  return blockedAtLimit([alt], params);
+  const alts: Move[][] = m.alts.map((alt) =>
+    alt.map((param) => ({ param, dir: up ? "up" : "down" })),
+  );
+  return blockedAtLimit(alts, params);
 };
 
 /** The one change of the consult, decided in TS (spec, "Regola di priorità"). */
@@ -363,15 +368,22 @@ export const pickRemedy = (input: {
   // Same lever as the base correction: the base wins, whichever way the remedy goes.
   const onBase = left.find((rem) => baseLevers.includes(rem.lever));
   if (onBase && base)
-    return { kind: "base", remedy: onBase, base, param: paramOf(onBase) };
+    return { kind: "base", remedy: onBase, base, param: null }; // the reason carries its own figures
 
-  // Levers already judged ok go last (stable sort keeps the Excel order).
+  // Levers already judged ok go last (stable sort keeps the Excel order)...
+  // ...and so do the levers of a step or area already passed (na before the current one).
+  const settled = (
+    x: { n: number; status: string },
+    current: number | null | undefined,
+  ) =>
+    x.status === "ok" ||
+    (x.status === "na" && current != null && x.n < current);
   const okLevers = [
     ...(ladder?.steps ?? [])
-      .filter((s) => s.status === "ok")
+      .filter((s) => settled(s, ladder?.current))
       .flatMap((s) => STEP_LEVERS[s.n] ?? []),
     ...(overview?.areas ?? [])
-      .filter((a) => a.status === "ok")
+      .filter((a) => settled(a, overview?.current))
       .flatMap((a) => AREA_LEVERS[a.n] ?? []),
   ];
   const pick = left.toSorted(

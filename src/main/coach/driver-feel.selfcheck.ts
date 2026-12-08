@@ -329,3 +329,64 @@ assert.equal(
   ).kind,
   "base",
 );
+
+// --- Deferred minors ---
+// R3E per-wheel toe at the end of its range blocks the toe remedy
+assert.equal(
+  pickRemedy(
+    base({
+      feel: { symptom: "over", phase: "entry", speed: "slow" },
+      params: [
+        { ...P("Toe In Front Left", "0.2 deg"), limit: "max" },
+        P("Toe In Front Right", "0.2 deg"),
+      ],
+    }),
+  ).kind,
+  "none",
+);
+// R3E splitter at its minimum blocks "Decrease front wing"
+assert.equal(
+  pickRemedy(
+    base({
+      feel: { symptom: "over", phase: "mid", speed: "fast" },
+      params: [{ ...P("Splitter", "0 click"), limit: "min" }],
+    }),
+  ).kind,
+  "none",
+);
+// the base correction carries its own numbers: no current value of another parameter
+const b2 = pickRemedy(
+  base({
+    feel: { symptom: "over", phase: "entry", speed: "slow" },
+    params: R3E,
+    ladder: ladder2,
+  }),
+);
+assert(b2.kind === "base");
+assert.equal(b2.param, null);
+// a step already passed (na before the current one) goes last
+d = remedy(
+  pickRemedy(
+    base({
+      feel: { symptom: "over", phase: "entry", speed: "slow" },
+      ladder: ladder({
+        current: 5,
+        steps: [
+          {
+            n: 3,
+            label: "engine braking",
+            status: "na",
+            reason: "no downshifts",
+          },
+          {
+            n: 5,
+            label: "camber",
+            status: "fix",
+            reason: "more negative camber",
+          },
+        ],
+      }),
+    }),
+  ),
+);
+assert.equal(d.remedy.lever, "brakeBias");

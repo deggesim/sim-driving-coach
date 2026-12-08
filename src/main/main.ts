@@ -1714,9 +1714,10 @@ const setupPipeline = (): void => {
         ["slow", "fast"].includes(feel?.speed);
       if (!valid) return { ok: false, reason: tm("err.feelFailed") };
 
+      // No key needed when no remedy is left: that answer comes from the locale.
+      // Without one, a consult that does need Claude fails and says why.
       const apiKey = getAnthropicApiKey();
-      if (!apiKey) return { ok: false, reason: tm("err.noApiKey") };
-      sessionCoach.updateApiKey(apiKey);
+      if (apiKey) sessionCoach.updateApiKey(apiKey);
       sessionCoach.updateCornerNames(buildCornerMap());
 
       const sRow = db
@@ -1733,10 +1734,11 @@ const setupPipeline = (): void => {
         game,
         feel,
         resolveNames(game, sRow.car, sRow.track, sRow.layout),
+        !!apiKey,
       );
       return analysis
         ? { ok: true, analysis }
-        : { ok: false, reason: tm("err.feelFailed") };
+        : { ok: false, reason: tm(apiKey ? "err.feelFailed" : "err.noApiKey") };
     },
   );
 

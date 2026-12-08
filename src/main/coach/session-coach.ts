@@ -142,6 +142,8 @@ export type SessionCoachEngine = {
     game: GameSource,
     feel: DriverFeel,
     resolved?: { carName?: string; trackName?: string },
+    // false = no API key configured: only a "no remedy left" answer is possible
+    canCallApi?: boolean,
   ) => Promise<SessionAnalysisRow | null>;
 };
 
@@ -706,7 +708,7 @@ export const createSessionCoachEngine = (
       });
     },
 
-    driverFeel: async (analysisId, game, feel, resolved) => {
+    driverFeel: async (analysisId, game, feel, resolved, canCallApi = true) => {
       const row = loadAnalysisRow(game, analysisId);
       if (!row) return null;
       const bundle = loadSessionBundle(game, row.session_id);
@@ -755,6 +757,7 @@ export const createSessionCoachEngine = (
           cost: null,
         });
 
+      if (!canCallApi) return null;
       const prompt = buildDriverFeelPrompt({
         feel,
         decision,
