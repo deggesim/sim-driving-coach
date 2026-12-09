@@ -1,3 +1,10 @@
+# [2.9.0](https://github.com/deggesim/sim-driving-coach/compare/v2.8.2...v2.9.0) (2026-12-09)
+
+
+### Features
+
+* consulto sensazioni di guida ([#42](https://github.com/deggesim/sim-driving-coach/issues/42)) ([35799e9](https://github.com/deggesim/sim-driving-coach/commit/35799e9d89c189d7e0061ac47e666de044288e2c))
+
 ## [2.8.2](https://github.com/deggesim/sim-driving-coach/compare/v2.8.1...v2.8.2) (2026-12-08)
 
 
