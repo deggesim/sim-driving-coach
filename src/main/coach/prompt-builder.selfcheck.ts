@@ -33,6 +33,11 @@ import { decodeAlertCodes } from "../../shared/alert-types.js";
 import { createI18n, LANGUAGES, RESOURCES } from "../../shared/i18n.js";
 import { setLanguage } from "../i18n-main.js";
 import { outputLanguageBlock } from "./output-language.js";
+import {
+  buildDriverFeelPrompt,
+  driverFeelSystemPrompt,
+} from "./prompt-builder.js";
+import { REMEDIES } from "./driver-feel.js";
 
 const SYNTHESIS_SYSTEM_PROMPT = synthesisSystemPrompt("en");
 const SESSION_SYSTEM_PROMPT = sessionSystemPrompt("en");
@@ -965,3 +970,91 @@ assert.ok(
     "omit the optional ones only as the rules above allow",
   ),
 );
+
+// --- Driver feel consult ---
+{
+  const wing = REMEDIES.over.mid.fast[0];
+  const bias = REMEDIES.over.entry.slow[1];
+  const feelInput = {
+    feel: { symptom: "over", phase: "mid", speed: "fast" } as const,
+    decision: {
+      kind: "remedy" as const,
+      remedy: wing,
+      param: { category: "Aero", parameter: "Wing Angle", value: "22 deg" },
+      amount: "one click" as const,
+      base: {
+        label: "camber",
+        reason: "front inner−outer +1 °C → more negative camber",
+      },
+    },
+    telemetry: { hits: 3, corners: 8 },
+    game: "r3e" as const,
+    setupLabel: "Monza quali",
+  };
+  const fp = buildDriverFeelPrompt(feelInput);
+  assert.match(fp, /Increase rear wing/);
+  assert.match(fp, /Wing Angle = 22 deg/);
+  assert.match(fp, /one click/);
+  assert.match(fp, /3 of 8/);
+  assert.match(fp, /Monza quali/);
+  assert.match(fp, /more negative camber/);
+  const dirOnly = buildDriverFeelPrompt({
+    ...feelInput,
+    decision: { ...feelInput.decision, amount: "direction only", param: null },
+  });
+  assert.doesNotMatch(dirOnly, /click/);
+  const basePrompt = buildDriverFeelPrompt({
+    ...feelInput,
+    feel: { symptom: "over", phase: "entry", speed: "slow" },
+    decision: {
+      kind: "base",
+      remedy: bias,
+      base: {
+        label: "brake balance",
+        reason: "front locks 12 % → bias 1.0 point rearward",
+      },
+      param: null,
+    },
+    telemetry: "not measured",
+  });
+  assert.match(basePrompt, /1\.0 point rearward/);
+  assert.match(basePrompt, /Increase front brake bias/);
+  assert.match(basePrompt, /not measured/);
+  for (const text of [fp, dirOnly, basePrompt])
+    assert.doesNotMatch(
+      text,
+      /ladder|\bstep\b|\barea\b|overview|Frezza|base correction/i,
+    );
+  // entry/exit counters are not split by corner speed
+  assert.match(
+    buildDriverFeelPrompt({
+      ...feelInput,
+      feel: { symptom: "over", phase: "entry", speed: "slow" },
+    }),
+    /3 of 8 corners \(all speeds\)/,
+  );
+  assert.match(
+    driverFeelSystemPrompt("en"),
+    /never call it a base correction/i,
+  );
+  // verification method and the driving cause when the data do not confirm
+  assert.match(driverFeelSystemPrompt("en"), /3 laps/);
+  assert.match(driverFeelSystemPrompt("en"), /same fuel/);
+  assert.match(driverFeelSystemPrompt("en"), /too much steering/i);
+  const ramp = buildDriverFeelPrompt({
+    ...feelInput,
+    game: "ams2",
+    decision: {
+      ...feelInput.decision,
+      param: {
+        category: "Differential",
+        parameter: "Coast Ramp",
+        value: "45 deg",
+      },
+    },
+  });
+  assert.match(ramp, /lower ramp angle/);
+  assert.ok(
+    driverFeelSystemPrompt("it").includes(outputLanguageBlock("it", "comment")),
+  );
+}

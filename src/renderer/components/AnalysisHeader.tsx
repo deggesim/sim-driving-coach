@@ -14,6 +14,7 @@ type Props = {
   onStart: () => void;
   onEnd: () => void;
   onAnalyze: () => void;
+  onDriverFeel: () => void;
   onExportPdf: () => void;
   onOpenPicker: () => void;
   onBack?: () => void;
@@ -28,6 +29,7 @@ const AnalysisHeader = ({
   onStart,
   onEnd,
   onAnalyze,
+  onDriverFeel,
   onExportPdf,
   onOpenPicker,
   onBack,
@@ -38,6 +40,7 @@ const AnalysisHeader = ({
   const laps = useSessionStore((s) => s.laps);
   const setups = useSessionStore((s) => s.setups);
   const analyses = useSessionStore((s) => s.analyses);
+  const working = useSessionStore((s) => s.working);
   const activeSetupId = useSessionStore((s) => s.activeSetupId);
 
   const [leaderboardMode, setLeaderboardMode] = useState(
@@ -67,6 +70,14 @@ const AnalysisHeader = ({
 
   const canAnalyze = !!session && !(isLive && laps.length === 0);
   const showStart = isLive && !sessionActive;
+  // An analysis in flight would replace the row and hide the new comment.
+  const feelHint = t(
+    analyses.length === 0
+      ? "header.feelNoAnalysis"
+      : working
+        ? "header.feelBusy"
+        : "header.feelHint",
+  );
 
   const updateFlags = (next: {
     leaderboardMode: boolean;
@@ -137,6 +148,20 @@ const AnalysisHeader = ({
           </Button>
           <span id="analyze-hint" className="visually-hidden">
             {t("header.analyzeHint")}
+          </span>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={onDriverFeel}
+            disabled={!canAnalyze || analyses.length === 0 || !!working}
+            title={feelHint}
+            aria-describedby="feel-hint"
+          >
+            <i className="bi bi-chat-square-text me-1" aria-hidden />{" "}
+            {t("header.feel")}
+          </Button>
+          <span id="feel-hint" className="visually-hidden">
+            {feelHint}
           </span>
           <div className="deb-actions-secondary">
             {session && (isLive ? sessionActive : true) && (

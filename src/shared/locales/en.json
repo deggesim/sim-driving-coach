@@ -485,7 +485,11 @@
     "leaderboardHint": "Tyres fixed at 85 °C: pressures and camber cannot be assessed.",
     "fixedSetup": "Fixed setup",
     "fixedSetupHint": "Only brake bias and brake pressure are assessed, the only adjustable parameters.",
-    "flagsError": "Could not save the session options."
+    "flagsError": "Could not save the session options.",
+    "feel": "Driving feel",
+    "feelHint": "Describe what you feel in the car and get one setup change. Calls the Claude API.",
+    "feelNoAnalysis": "Run an analysis first: the answer is saved as a comment of the latest one.",
+    "feelBusy": "Wait for the analysis in progress to finish."
   },
   "panel": {
     "opened": "Session opened.",
@@ -747,7 +751,8 @@
     "anthropicKeyMissing": "Anthropic API key not configured",
     "badScreenshotName": "Invalid screenshot file name: {{name}}",
     "visionNoJson": "Claude Vision did not return a valid setup JSON. Try again or select clearer screenshots.",
-    "visionBadJson": "Claude Vision response could not be parsed (malformed JSON). Try again."
+    "visionBadJson": "Claude Vision response could not be parsed (malformed JSON). Try again.",
+    "feelFailed": "Consultation failed"
   },
   "pdf": {
     "saveTitle": "Save session PDF",
@@ -775,5 +780,48 @@
   "announce": {
     "opened": "Session opened: car {{car}}, track {{track}}",
     "failed": "Attention, unable to open the session"
+  },
+  "feel": {
+    "symptom": {
+      "under": "understeer",
+      "over": "oversteer"
+    },
+    "phase": {
+      "entry": "corner entry",
+      "mid": "mid-corner",
+      "exit": "corner exit"
+    },
+    "speed": {
+      "slow": "slow",
+      "fast": "fast"
+    },
+    "comment": "Feeling: {{symptom}} at {{phase}}, {{speed}} corners",
+    "none": "No adjustment available for this symptom in the loaded setup (missing, at the end of its range or not adjustable: {{levers}})",
+    "lever": {
+      "engineBraking": "engine braking",
+      "brakeBias": "brake bias",
+      "diffPreload": "differential preload",
+      "diffCoast": "differential coast locking",
+      "diffPower": "differential power locking",
+      "frontToe": "front toe",
+      "rearToe": "rear toe",
+      "frontSpring": "front springs",
+      "rearSpring": "rear springs",
+      "frontWing": "front wing",
+      "rearWing": "rear wing",
+      "frontRideHeight": "front ride height",
+      "frontArb": "front anti-roll bar",
+      "rearArb": "rear anti-roll bar",
+      "tc": "traction control",
+      "frontLsRebound": "front slow rebound",
+      "frontCamber": "front camber",
+      "rearCamber": "rear camber"
+    },
+    "title": "Driving feel",
+    "symptomLabel": "Symptom",
+    "phaseLabel": "Where",
+    "speedLabel": "Corner type",
+    "ask": "Ask",
+    "cancel": "Cancel"
   }
 }

@@ -10,14 +10,19 @@ import Anthropic from "@anthropic-ai/sdk";
 import type Database from "better-sqlite3";
 import {
   buildCommentPrompt,
+  buildDriverFeelPrompt,
   buildSessionPrompt,
   buildSynthesisPrompt,
   commentSystemPrompt,
+  driverFeelSystemPrompt,
   sessionSystemPrompt,
   synthesisSystemPrompt,
 } from "./prompt-builder.js";
 import { computeSessionStats } from "./session-stats.js";
+import { feelTelemetry, pickRemedy } from "./driver-feel.js";
+import { findAms2Car } from "../ams2/ams2-car-lookup.js";
 import {
+  judgedLapsOfLastSegment,
   ladderFlags,
   stintReadyMessage,
   tyreTempsFixed,
@@ -39,6 +44,7 @@ import {
 import type {
   Alert,
   AnalysisComment,
+  DriverFeel,
   GameSource,
   LapRow,
   SessionAnalysisRow,
@@ -128,6 +134,16 @@ export type SessionCoachEngine = {
     game: GameSource,
     comment: string,
     resolved?: { carName?: string; trackName?: string },
+  ) => Promise<SessionAnalysisRow | null>;
+  // "Sensazioni di guida": one setup change for the reported symptom, saved
+  // as a comment of the analysis (spec 2026-12-08-sensazioni-guida-design.md).
+  driverFeel: (
+    analysisId: number,
+    game: GameSource,
+    feel: DriverFeel,
+    resolved?: { carName?: string; trackName?: string },
+    // false = no API key configured: only a "no remedy left" answer is possible
+    canCallApi?: boolean,
   ) => Promise<SessionAnalysisRow | null>;
 };
 
@@ -248,6 +264,50 @@ export const createSessionCoachEngine = (
     }));
 
     return { session, laps, setups, priorAnalyses, flags };
+  };
+
+  type AnalysisDbRow = {
+    id: number;
+    session_id: number;
+    version: number;
+    synthesis: string;
+    summary: string | null;
+    detail: string | null;
+    created_at: string;
+    comments_json: string | null;
+    cost_l1: number | null;
+    cost_l2: number | null;
+  };
+  const loadAnalysisRow = (
+    game: GameSource,
+    analysisId: number,
+  ): AnalysisDbRow | undefined =>
+    db
+      .prepare(
+        `SELECT * FROM ${tableFor(game, "session_analyses")} WHERE id = ?`,
+      )
+      .get(analysisId) as AnalysisDbRow | undefined;
+  const appendComment = (
+    game: GameSource,
+    row: AnalysisDbRow,
+    newComment: AnalysisComment,
+  ): SessionAnalysisRow => {
+    const comments = [...parseAnalysisComments(row.comments_json), newComment];
+    db.prepare(
+      `UPDATE ${tableFor(game, "session_analyses")} SET comments_json = ? WHERE id = ?`,
+    ).run(JSON.stringify(comments), row.id);
+    return {
+      id: row.id,
+      session_id: row.session_id,
+      version: row.version,
+      synthesis: row.synthesis,
+      detail: row.detail,
+      summary: row.summary,
+      created_at: row.created_at,
+      comments,
+      cost_l1: row.cost_l1,
+      cost_l2: row.cost_l2,
+    };
   };
 
   return {
@@ -579,23 +639,7 @@ export const createSessionCoachEngine = (
     },
 
     commentAnalysis: async (analysisId, game, comment, resolved) => {
-      const analysesTable = tableFor(game, "session_analyses");
-      const row = db
-        .prepare(`SELECT * FROM ${analysesTable} WHERE id = ?`)
-        .get(analysisId) as
-        | {
-            id: number;
-            session_id: number;
-            version: number;
-            synthesis: string;
-            summary: string | null;
-            detail: string | null;
-            created_at: string;
-            comments_json: string | null;
-            cost_l1: number | null;
-            cost_l2: number | null;
-          }
-        | undefined;
+      const row = loadAnalysisRow(game, analysisId);
       if (!row) return null;
 
       const priorComments = parseAnalysisComments(row.comments_json);
@@ -656,30 +700,100 @@ export const createSessionCoachEngine = (
         return null;
       }
 
-      const newComment: AnalysisComment = {
+      return appendComment(game, row, {
         comment,
         response: responseText,
         created_at: new Date().toISOString(),
         cost: commentCost,
-      };
-      const comments = [...priorComments, newComment];
+      });
+    },
 
-      db.prepare(
-        `UPDATE ${analysesTable} SET comments_json = ? WHERE id = ?`,
-      ).run(JSON.stringify(comments), analysisId);
+    driverFeel: async (analysisId, game, feel, resolved, canCallApi = true) => {
+      const row = loadAnalysisRow(game, analysisId);
+      if (!row) return null;
+      const bundle = loadSessionBundle(game, row.session_id);
+      if (!bundle) return null;
+      const { session, laps, setups } = bundle;
+      const flags = ladderFlags(game, bundle.flags);
+      const stats = computeSessionStats({
+        laps,
+        bestLap: session.best_lap,
+        setups,
+        cornerNames,
+        game,
+        car: session.car,
+        ...flags,
+      });
+      // The setup of the last lap's segment, as session-stats feeds the ladder.
+      const setup = setups.find((x) => x.id === laps.at(-1)?.setup_id);
+      const decision = pickRemedy({
+        feel,
+        game,
+        params: setup?.setup.params ?? null,
+        ladder: stats.setupLadder,
+        overview: stats.setupOverview,
+        fixedSetup: flags.fixedSetup,
+        leaderboardMode: flags.leaderboardMode,
+        driveline:
+          game === "ams2"
+            ? (findAms2Car(session.car)?.driveline ?? null)
+            : null,
+      });
+      const comment = tm("feel.comment", {
+        symptom: tm(`feel.symptom.${feel.symptom}`),
+        phase: tm(`feel.phase.${feel.phase}`),
+        speed: tm(`feel.speed.${feel.speed}`),
+      });
 
-      return {
-        id: row.id,
-        session_id: row.session_id,
-        version: row.version,
-        synthesis: row.synthesis,
-        detail: row.detail,
-        summary: row.summary,
-        created_at: row.created_at,
-        comments,
-        cost_l1: row.cost_l1,
-        cost_l2: row.cost_l2,
-      };
+      if (decision.kind === "none")
+        return appendComment(game, row, {
+          comment,
+          response: tm("feel.none", {
+            levers: decision.unavailable
+              .map((l) => tm(`feel.lever.${l}`))
+              .join(", "),
+          }),
+          created_at: new Date().toISOString(),
+          cost: null,
+        });
+
+      if (!canCallApi) return null;
+      const prompt = buildDriverFeelPrompt({
+        feel,
+        decision,
+        telemetry: feelTelemetry(feel, judgedLapsOfLastSegment(laps, flags)),
+        game,
+        setupLabel: setup ? (setup.setup.name ?? setup.setup.carFound) : null,
+        carName: resolved?.carName,
+        trackName: resolved?.trackName,
+      });
+      try {
+        const msg = await client.messages.create({
+          model,
+          max_tokens: 1000,
+          system: driverFeelSystemPrompt(getLanguage()),
+          messages: [{ role: "user", content: prompt }],
+        });
+        return appendComment(game, row, {
+          comment,
+          response: decodeAlertCodes(
+            tm,
+            msg.content.map((b) => (b.type === "text" ? b.text : "")).join(""),
+          ),
+          created_at: new Date().toISOString(),
+          cost: options.prices.cost(
+            model,
+            msg.usage.input_tokens,
+            msg.usage.output_tokens,
+          ),
+        });
+      } catch (err) {
+        console.error("[SessionCoach] driver feel API error:", err);
+        if (isCreditOrQuotaError(err)) {
+          options.onError?.(buildAnthropicErrorMessage(err));
+        }
+        return null;
+      }
     },
   };
 };

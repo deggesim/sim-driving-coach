@@ -22,6 +22,7 @@ import type {
   AlertType,
   AnalysisComment,
   Deviation,
+  DriverFeel,
   GameSource,
   ZoneData,
   LapRow,
@@ -36,6 +37,7 @@ import { outputLanguageBlock } from "./output-language.js";
 import type { SessionStats } from "./session-stats.js";
 import { WHEEL_NAMES, type SetupLadder } from "./setup-ladder.js";
 import type { SetupOverview } from "./setup-overview.js";
+import type { FeelDecision, FeelTelemetry } from "./driver-feel.js";
 
 /**
  * Select zones that are "interesting" for the analysis:
@@ -809,4 +811,81 @@ export const buildCommentPrompt = (input: CommentPromptInput): string => {
     `Reply briefly and to the point to this comment, following the rules of the system prompt.`,
   );
   return parts.join("\n");
+};
+
+// --- Driver feel consult ("Sensazioni di guida") ---
+
+const DRIVER_FEEL_BODY = `You are an expert race engineer. The driver has just told you what they feel in the car (a symptom, where in the corner, which kind of corner). The setup change has already been decided from the setup table, the loaded setup and the telemetry: you only explain it to the driver.
+
+Write 3-5 sentences, radio tone, no bullet points, no headings.
+Propose ONLY the change given under "Proposal": never add a second change, never pick another lever.
+Cite the numbers given (telemetry corners, current value). Amount: with "one click" say one click; with "direction only" give the direction alone, never a figure; with an adjustment the data ask for first, use the figure written in its reason, if any.
+If the telemetry does not confirm the symptom, or does not measure it, say so plainly and mention in one short clause that it may come from the driving (understeer on entry: too much steering at turn-in; oversteer on entry: downshifting too early or braking while turning; oversteer on exit: too much throttle too soon, or lifting off), but still give the advice: the driver may feel what the data cannot show.
+When the proposal is an adjustment the data ask for first: if the table remedy moves the lever the same way, say the adjustment also addresses the symptom; otherwise say it must be done first because the data show a concrete problem on that lever, and that the symptom should be judged again afterwards.
+If a pending adjustment is listed and differs from the proposal, add one sentence naming it as the adjustment still to do.
+Never call it a base correction or a base setup: name the adjustment itself.
+Name the setup the advice is based on.
+End with how to check it: change only this, run 3 laps with the same fuel, then report the feeling again.
+Never write a word or sentence in all capitals (acronyms such as ABS, TC, PSI excepted).`;
+
+export const driverFeelSystemPrompt = (lang: Language): string =>
+  `${DRIVER_FEEL_BODY}\n\n${outputLanguageBlock(lang, "comment")}`;
+
+const FEEL_WORDS = {
+  symptom: { under: "understeer", over: "oversteer" },
+  phase: { entry: "corner entry", mid: "mid-corner", exit: "corner exit" },
+  speed: { slow: "slow corners", fast: "fast corners" },
+} as const;
+
+export const buildDriverFeelPrompt = (input: {
+  feel: DriverFeel;
+  decision: Exclude<FeelDecision, { kind: "none" }>;
+  telemetry: FeelTelemetry;
+  game: GameSource;
+  setupLabel: string | null;
+  carName?: string;
+  trackName?: string;
+}): string => {
+  const { feel, decision: d, telemetry: tm } = input;
+  const symptom = FEEL_WORDS.symptom[feel.symptom];
+  const lines = ["## Context"];
+  if (input.carName) lines.push(`- Car: ${input.carName}`);
+  if (input.trackName) lines.push(`- Track: ${input.trackName}`);
+  lines.push(
+    "",
+    "## Driver report",
+    `${symptom} at ${FEEL_WORDS.phase[feel.phase]}, ${FEEL_WORDS.speed[feel.speed]}`,
+    "",
+    "## Proposal (decided — do not change)",
+  );
+  if (d.kind === "base")
+    lines.push(
+      `- Adjustment the data ask for first: ${d.base.label} — ${d.base.reason}`,
+      `- Table remedy for the symptom on the same lever: ${d.remedy.text}`,
+    );
+  else
+    lines.push(
+      `- Change: ${d.remedy.text}`,
+      `- Amount: ${d.amount === "one click" ? "one click" : "direction only, give no figure"}`,
+    );
+  if (d.param)
+    lines.push(`- Current value: ${d.param.parameter} = ${d.param.value}`);
+  if (input.game === "ams2" && d.param && /ramp/i.test(d.param.parameter))
+    lines.push("- On this car more locking means a lower ramp angle.");
+  lines.push(
+    "",
+    "## Telemetry",
+    typeof tm === "string"
+      ? `${symptom} at ${FEEL_WORDS.phase[feel.phase]}: ${tm} by the telemetry`
+      : // entry/exit counters are not split by corner speed
+        `${symptom} seen in ${tm.hits} of ${tm.corners} corners${feel.phase === "mid" ? ` (${FEEL_WORDS.speed[feel.speed]})` : " (all speeds)"} over the judged laps`,
+  );
+  if (d.kind === "remedy" && d.base)
+    lines.push(
+      "",
+      "## Pending adjustment",
+      `${d.base.label} — ${d.base.reason}`,
+    );
+  lines.push("", "## Setup", input.setupLabel ?? "no setup loaded");
+  return lines.join("\n");
 };

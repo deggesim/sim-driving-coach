@@ -11,6 +11,7 @@ import AceSetupPicker from "./AceSetupPicker";
 import { Ams2SetupPicker } from "./Ams2SetupPicker";
 import AnalysisHeader from "./AnalysisHeader";
 import AnalysisList from "./AnalysisList";
+import { DriverFeelModal } from "./DriverFeelModal";
 import { GamePickerModal } from "./GamePickerModal";
 import LapsTable from "./LapsTable";
 import { ReadinessList } from "./ReadinessList";
@@ -141,6 +142,7 @@ const SessionPanel = ({
     onReopened?.();
   };
 
+  const [showFeel, setShowFeel] = useState(false);
   const [confirmAnalyze, setConfirmAnalyze] = useState(false);
 
   // Only the button asks for confirmation: the voice command runs in main and
@@ -176,11 +178,14 @@ const SessionPanel = ({
         onStart={isLive ? handleStart : () => {}}
         onEnd={isLive ? handleEnd : () => {}}
         onAnalyze={() => setConfirmAnalyze(true)}
+        onDriverFeel={() => setShowFeel(true)}
         onExportPdf={handleExportPdf}
         onOpenPicker={() => setShowSetupSelection(true)}
         onBack={!isLive ? onBack : undefined}
         onReopen={!isLive && !sessionActive ? handleReopen : undefined}
       />
+
+      <DriverFeelModal show={showFeel} onClose={() => setShowFeel(false)} />
 
       {isLive && !session && onOpenSettings && (
         <ReadinessList onOpenSettings={onOpenSettings} />

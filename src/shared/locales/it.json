@@ -485,7 +485,11 @@
     "leaderboardHint": "Gomme fisse a 85 °C: pressioni e campanatura non valutabili.",
     "fixedSetup": "Setup fisso",
     "fixedSetupHint": "Si valutano solo bilanciamento e pressione dei freni, gli unici parametri modificabili.",
-    "flagsError": "Impossibile salvare le opzioni della sessione."
+    "flagsError": "Impossibile salvare le opzioni della sessione.",
+    "feel": "Sensazioni di guida",
+    "feelHint": "Descrivi cosa senti in macchina e ricevi una modifica di setup. Chiama l'API Claude.",
+    "feelNoAnalysis": "Esegui prima un'analisi: il consulto viene salvato come commento dell'ultima.",
+    "feelBusy": "Attendi la fine dell'analisi in corso."
   },
   "panel": {
     "opened": "Sessione aperta.",
@@ -747,7 +751,8 @@
     "anthropicKeyMissing": "Anthropic API Key non configurata",
     "badScreenshotName": "Nome file screenshot non valido: {{name}}",
     "visionNoJson": "Claude Vision non ha restituito un JSON di setup valido. Riprova o seleziona schermate più leggibili.",
-    "visionBadJson": "Risposta di Claude Vision non interpretabile (JSON malformato). Riprova."
+    "visionBadJson": "Risposta di Claude Vision non interpretabile (JSON malformato). Riprova.",
+    "feelFailed": "Consulto non riuscito"
   },
   "pdf": {
     "saveTitle": "Salva PDF sessione",
@@ -775,5 +780,48 @@
   "announce": {
     "opened": "Sessione aperta: auto {{car}}, circuito {{track}}",
     "failed": "Attenzione, impossibile aprire la sessione"
+  },
+  "feel": {
+    "symptom": {
+      "under": "sottosterzo",
+      "over": "sovrasterzo"
+    },
+    "phase": {
+      "entry": "ingresso",
+      "mid": "centro curva",
+      "exit": "uscita"
+    },
+    "speed": {
+      "slow": "lente",
+      "fast": "veloci"
+    },
+    "comment": "Sensazione: {{symptom}} in {{phase}}, curve {{speed}}",
+    "none": "Nessuna regolazione disponibile per questo sintomo nel setup caricato (assenti, a fine scala o non modificabili: {{levers}})",
+    "lever": {
+      "engineBraking": "freno motore",
+      "brakeBias": "ripartitore di frenata",
+      "diffPreload": "precarico del differenziale",
+      "diffCoast": "bloccaggio in rilascio del differenziale",
+      "diffPower": "bloccaggio in trazione del differenziale",
+      "frontToe": "convergenza anteriore",
+      "rearToe": "convergenza posteriore",
+      "frontSpring": "molle anteriori",
+      "rearSpring": "molle posteriori",
+      "frontWing": "ala anteriore",
+      "rearWing": "ala posteriore",
+      "frontRideHeight": "altezza anteriore",
+      "frontArb": "barra antirollio anteriore",
+      "rearArb": "barra antirollio posteriore",
+      "tc": "controllo di trazione",
+      "frontLsRebound": "estensione lenta anteriore",
+      "frontCamber": "campanatura anteriore",
+      "rearCamber": "campanatura posteriore"
+    },
+    "title": "Sensazioni di guida",
+    "symptomLabel": "Sintomo",
+    "phaseLabel": "Dove",
+    "speedLabel": "Tipo di curva",
+    "ask": "Chiedi",
+    "cancel": "Annulla"
   }
 }

@@ -485,7 +485,11 @@
     "leaderboardHint": "Reifen fest bei 85 °C: Drücke und Sturz nicht bewertbar.",
     "fixedSetup": "Festes Setup",
     "fixedSetupHint": "Bewertet werden nur Bremsbalance und Bremsdruck, die einzigen einstellbaren Parameter.",
-    "flagsError": "Die Sitzungsoptionen konnten nicht gespeichert werden."
+    "flagsError": "Die Sitzungsoptionen konnten nicht gespeichert werden.",
+    "feel": "Fahrgefühl",
+    "feelHint": "Beschreibe, was du im Auto spürst, und erhalte eine Setup-Änderung. Ruft die Claude-API auf.",
+    "feelNoAnalysis": "Führe zuerst eine Analyse aus: die Antwort wird als Kommentar der letzten gespeichert.",
+    "feelBusy": "Warte, bis die laufende Analyse abgeschlossen ist."
   },
   "panel": {
     "opened": "Sitzung geöffnet.",
@@ -747,7 +751,8 @@
     "anthropicKeyMissing": "Anthropic-API-Key nicht konfiguriert",
     "badScreenshotName": "Ungültiger Screenshot-Dateiname: {{name}}",
     "visionNoJson": "Claude Vision hat kein gültiges Setup-JSON geliefert. Versuche es erneut oder wähle besser lesbare Screenshots.",
-    "visionBadJson": "Antwort von Claude Vision nicht auswertbar (fehlerhaftes JSON). Versuche es erneut."
+    "visionBadJson": "Antwort von Claude Vision nicht auswertbar (fehlerhaftes JSON). Versuche es erneut.",
+    "feelFailed": "Beratung fehlgeschlagen"
   },
   "pdf": {
     "saveTitle": "Sitzungs-PDF speichern",
@@ -775,5 +780,48 @@
   "announce": {
     "opened": "Sitzung geöffnet: Auto {{car}}, Strecke {{track}}",
     "failed": "Achtung, die Sitzung konnte nicht geöffnet werden"
+  },
+  "feel": {
+    "symptom": {
+      "under": "Untersteuern",
+      "over": "Übersteuern"
+    },
+    "phase": {
+      "entry": "Kurveneingang",
+      "mid": "Kurvenmitte",
+      "exit": "Kurvenausgang"
+    },
+    "speed": {
+      "slow": "langsame",
+      "fast": "schnelle"
+    },
+    "comment": "Gefühl: {{symptom}} – {{phase}}, {{speed}} Kurven",
+    "none": "Für dieses Symptom ist im geladenen Setup keine Einstellung verfügbar (fehlend, am Ende des Bereichs oder nicht einstellbar: {{levers}})",
+    "lever": {
+      "engineBraking": "Motorbremse",
+      "brakeBias": "Bremsbalance",
+      "diffPreload": "Differenzial-Vorspannung",
+      "diffCoast": "Differenzialsperre im Schub",
+      "diffPower": "Differenzialsperre unter Last",
+      "frontToe": "Spur vorne",
+      "rearToe": "Spur hinten",
+      "frontSpring": "Federn vorne",
+      "rearSpring": "Federn hinten",
+      "frontWing": "Frontflügel",
+      "rearWing": "Heckflügel",
+      "frontRideHeight": "Bodenfreiheit vorne",
+      "frontArb": "Stabilisator vorne",
+      "rearArb": "Stabilisator hinten",
+      "tc": "Traktionskontrolle",
+      "frontLsRebound": "langsame Zugstufe vorne",
+      "frontCamber": "Sturz vorne",
+      "rearCamber": "Sturz hinten"
+    },
+    "title": "Fahrgefühl",
+    "symptomLabel": "Symptom",
+    "phaseLabel": "Wo",
+    "speedLabel": "Kurventyp",
+    "ask": "Fragen",
+    "cancel": "Abbrechen"
   }
 }

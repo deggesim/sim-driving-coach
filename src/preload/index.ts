@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { GameSource } from "../shared/types";
+import type { DriverFeel, GameSource } from "../shared/types";
 // Output forced to CJS by electron.vite.config.ts (preload requires CJS with sandbox:true)
 
 contextBridge.exposeInMainWorld("electronAPI", {
@@ -139,6 +139,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
     game: string;
     comment: string;
   }) => ipcRenderer.invoke("session:commentAnalysis", params),
+  sessionDriverFeel: (params: { id: number; game: string; feel: DriverFeel }) =>
+    ipcRenderer.invoke("session:driverFeel", params),
   sessionExpandAnalysis: (params: { analysisId: number; game: string }) =>
     ipcRenderer.invoke("session:expandAnalysis", params),
   sessionDeleteSetup: (params: { id: number; game: string }) =>
