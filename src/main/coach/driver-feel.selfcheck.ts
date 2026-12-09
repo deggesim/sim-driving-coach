@@ -20,15 +20,44 @@ const PHASES = ["entry", "mid", "exit"] as const;
 const SPEEDS = ["slow", "fast"] as const;
 const counts = (s: FeelSymptom) =>
   PHASES.flatMap((p) => SPEEDS.map((v) => REMEDIES[s][p][v].length));
-assert.deepEqual(counts("over"), [7, 9, 5, 5, 6, 7]);
-assert.deepEqual(counts("under"), [7, 10, 5, 5, 5, 7]);
-assert.deepEqual(REMEDIES.over.exit.slow[0], {
+// Excel cells + anti-roll bars (entry: front, exit: rear), TC moved last on exit.
+assert.deepEqual(counts("over"), [8, 10, 5, 5, 7, 8]);
+assert.deepEqual(counts("under"), [8, 11, 5, 5, 6, 8]);
+assert.deepEqual(REMEDIES.over.exit.slow.at(-1), {
   lever: "tc",
   dir: "up",
   text: "Increase traction control level",
 });
-assert.equal(REMEDIES.over.exit.fast.at(-1)!.drive, "RWD");
-assert.equal(REMEDIES.under.exit.fast.at(-1)!.drive, "FWD");
+assert.equal(REMEDIES.over.exit.slow[0].lever, "frontLsRebound");
+assert.ok(REMEDIES.over.exit.fast.some((r) => r.drive === "RWD"));
+assert.ok(REMEDIES.under.exit.fast.some((r) => r.drive === "FWD"));
+const dirOf = (rs: { lever: string; dir: string }[], lever: string) =>
+  rs.find((r) => r.lever === lever)?.dir;
+// Power locking and preload follow the ladder's differential step (more locking
+// = oversteer on the power), not the Excel's original exit/mid rows.
+assert.equal(dirOf(REMEDIES.over.exit.slow, "diffPower"), "down");
+assert.equal(dirOf(REMEDIES.over.exit.fast, "diffPower"), "down");
+assert.equal(dirOf(REMEDIES.over.exit.fast, "diffPreload"), "down");
+assert.equal(dirOf(REMEDIES.under.exit.slow, "diffPower"), "up");
+assert.equal(dirOf(REMEDIES.under.exit.fast, "diffPower"), "up");
+assert.equal(dirOf(REMEDIES.under.exit.fast, "diffPreload"), "up");
+assert.equal(dirOf(REMEDIES.over.mid.slow, "diffPower"), "down");
+assert.equal(dirOf(REMEDIES.over.mid.slow, "diffPreload"), "down");
+assert.equal(dirOf(REMEDIES.over.mid.fast, "diffPower"), "down");
+assert.equal(dirOf(REMEDIES.under.mid.slow, "diffPower"), "up");
+assert.equal(dirOf(REMEDIES.under.mid.slow, "diffPreload"), "up");
+assert.equal(dirOf(REMEDIES.under.mid.fast, "diffPower"), "up");
+// coast locking keeps the Excel direction (lift-off oversteer -> more coast)
+assert.equal(dirOf(REMEDIES.over.exit.slow, "diffCoast"), "up");
+assert.equal(dirOf(REMEDIES.over.mid.slow, "diffCoast"), "up");
+for (const v of SPEEDS) {
+  assert.equal(dirOf(REMEDIES.over.entry[v], "frontArb"), "up");
+  assert.equal(dirOf(REMEDIES.under.entry[v], "frontArb"), "down");
+  assert.equal(dirOf(REMEDIES.over.exit[v], "rearArb"), "down");
+  assert.equal(dirOf(REMEDIES.under.exit[v], "rearArb"), "up");
+  assert.equal(REMEDIES.over.exit[v].at(-1)!.lever, "tc");
+  assert.equal(REMEDIES.under.exit[v].at(-1)!.lever, "tc");
+}
 // No repeated lever+dir inside a cell (the Excel repeats "coast locking" mid-corner).
 for (const s of ["over", "under"] as const)
   for (const p of PHASES)
@@ -108,7 +137,7 @@ const remedy = (d: FeelDecision) => {
 let d = remedy(
   pickRemedy(base({ feel: { symptom: "over", phase: "exit", speed: "slow" } })),
 );
-assert.equal(d.remedy.lever, "tc");
+assert.equal(d.remedy.lever, "frontLsRebound");
 assert.equal(d.amount, "direction only");
 assert.equal(d.param, null);
 // R3E click lever
@@ -256,25 +285,27 @@ d = remedy(
     base({
       feel: { symptom: "over", phase: "exit", speed: "slow" },
       game: "ams2",
-      params: [P("Spring RL", "25 N/mm")],
+      params: [P("Brake Bias", "55.0 / 45.0", "Brakes")],
     }),
   ),
 );
-assert.equal(d.remedy.lever, "tc");
-// ...but it is when the page is there without it
-d = remedy(
+assert.equal(d.remedy.lever, "frontLsRebound"); // Suspension page not captured
+// ...but it is when the page is there without it: every page captured, no lever
+assert.equal(
   pickRemedy(
     base({
       feel: { symptom: "over", phase: "exit", speed: "slow" },
       game: "ams2",
       params: [
         P("Engine Map", "1", "Engine/Electronics"),
-        P("Slow Rebound FL", "6750 N/m/s"),
+        P("Spring FL", "46 N/mm"),
+        P("Gear 1", "3.2", "Differential"),
+        P("Anti-Roll Bar", "4 N/mm", "Front"),
       ],
     }),
-  ),
+  ).kind,
+  "none",
 );
-assert.equal(d.remedy.lever, "frontLsRebound");
 
 // --- feelTelemetry ---
 const Z = (z: Partial<ZoneData>) => ({ zones: [z as ZoneData] });

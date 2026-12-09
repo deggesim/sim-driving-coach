@@ -53,7 +53,12 @@ const r = (
   drive?: Remedy["drive"],
 ): Remedy => ({ lever, dir, text, ...(drive && { drive }) });
 
-// Excel rows in order; a remedy repeated inside a cell is written once.
+// Excel rows in order; a remedy repeated inside a cell is written once. Three
+// deliberate changes (2026-12-09, Chris Haye's setup series, video 09/12 and his
+// crib sheet, plus the ladder's differential step): power locking and preload on
+// exit and mid-corner follow "more locking = oversteer on the power" (the Excel had
+// them reversed); the anti-roll bars are added last on entry (front) and exit
+// (rear); traction control moves to the end of the exit cells, after the setup.
 export const REMEDIES: Record<
   FeelSymptom,
   Record<FeelPhase, Record<FeelSpeed, Remedy[]>>
@@ -68,6 +73,7 @@ export const REMEDIES: Record<
         r("rearToe", "up", "Increase rear toe in"),
         r("frontToe", "up", "Decrease front toe out"),
         r("frontSpring", "up", "Increase front spring stiffness"),
+        r("frontArb", "up", "Increase front anti-roll bar"),
       ],
       fast: [
         r("rearWing", "up", "Increase rear wing"),
@@ -79,41 +85,44 @@ export const REMEDIES: Record<
         r("frontSpring", "up", "Increase front spring stiffness"),
         r("frontToe", "up", "Decrease front toe out"),
         r("rearToe", "up", "Increase rear toe in"),
+        r("frontArb", "up", "Increase front anti-roll bar"),
       ],
     },
     mid: {
       slow: [
         r("frontArb", "up", "Increase front anti-roll bar"),
         r("rearArb", "down", "Decrease rear anti-roll bar"),
-        r("diffPower", "up", "Increase differential power locking"),
+        r("diffPower", "down", "Decrease differential power locking"),
         r("diffCoast", "up", "Increase differential coast locking"),
-        r("diffPreload", "up", "Increase differential preload"),
+        r("diffPreload", "down", "Decrease differential preload"),
       ],
       fast: [
         r("rearWing", "up", "Increase rear wing"),
         r("frontWing", "down", "Decrease front wing"),
         r("frontArb", "up", "Increase front anti-roll bar"),
         r("rearArb", "down", "Decrease rear anti-roll bar"),
-        r("diffPower", "up", "Increase differential power locking"),
+        r("diffPower", "down", "Decrease differential power locking"),
       ],
     },
     exit: {
       slow: [
-        r("tc", "up", "Increase traction control level"),
         r("frontLsRebound", "up", "Increase front low-speed rebound"),
         r("rearCamber", "down", "Decrease rear camber"),
         r("rearSpring", "down", "Decrease rear spring rate"),
-        r("diffPower", "up", "Increase differential power locking"),
+        r("diffPower", "down", "Decrease differential power locking"),
         r("diffCoast", "up", "Increase differential coast locking"),
+        r("rearArb", "down", "Decrease rear anti-roll bar"),
+        r("tc", "up", "Increase traction control level"),
       ],
       fast: [
-        r("tc", "up", "Increase traction control level"),
         r("rearWing", "up", "Increase rear wing"),
         r("frontWing", "down", "Decrease front wing"),
         r("frontLsRebound", "up", "Increase front low-speed rebound"),
-        r("diffPreload", "up", "Increase differential preload"),
-        r("diffPower", "up", "Increase differential power locking"),
+        r("diffPreload", "down", "Decrease differential preload"),
+        r("diffPower", "down", "Decrease differential power locking"),
         r("rearCamber", "down", "Decrease rear camber (RWD)", "RWD"),
+        r("rearArb", "down", "Decrease rear anti-roll bar"),
+        r("tc", "up", "Increase traction control level"),
       ],
     },
   },
@@ -127,6 +136,7 @@ export const REMEDIES: Record<
         r("rearToe", "down", "Decrease rear toe in"),
         r("frontToe", "down", "Increase front toe out"),
         r("frontSpring", "down", "Decrease front spring stiffness"),
+        r("frontArb", "down", "Decrease front anti-roll bar"),
       ],
       fast: [
         r("rearWing", "down", "Decrease rear wing"),
@@ -139,40 +149,43 @@ export const REMEDIES: Record<
         r("frontSpring", "down", "Decrease front spring stiffness"),
         r("frontToe", "down", "Increase front toe out"),
         r("rearToe", "down", "Decrease rear toe in"),
+        r("frontArb", "down", "Decrease front anti-roll bar"),
       ],
     },
     mid: {
       slow: [
         r("frontArb", "down", "Decrease front anti-roll bar"),
         r("rearArb", "up", "Increase rear anti-roll bar"),
-        r("diffPower", "down", "Decrease differential power locking"),
+        r("diffPower", "up", "Increase differential power locking"),
         r("diffCoast", "down", "Decrease differential coast locking"),
-        r("diffPreload", "down", "Decrease differential preload"),
+        r("diffPreload", "up", "Increase differential preload"),
       ],
       fast: [
         r("rearWing", "down", "Decrease rear wing"),
         r("frontWing", "up", "Increase front wing"),
         r("frontArb", "down", "Decrease front anti-roll bar"),
         r("rearArb", "up", "Increase rear anti-roll bar"),
-        r("diffPower", "down", "Decrease differential power locking"),
+        r("diffPower", "up", "Increase differential power locking"),
       ],
     },
     exit: {
       slow: [
-        r("tc", "down", "Decrease traction control level"),
         r("frontLsRebound", "down", "Decrease front low-speed rebound"),
         r("rearCamber", "up", "Increase rear camber"),
         r("rearSpring", "up", "Increase rear spring rate"),
-        r("diffPower", "down", "Decrease differential power locking"),
+        r("diffPower", "up", "Increase differential power locking"),
+        r("rearArb", "up", "Increase rear anti-roll bar"),
+        r("tc", "down", "Decrease traction control level"),
       ],
       fast: [
-        r("tc", "down", "Decrease traction control level"),
         r("rearWing", "down", "Decrease rear wing"),
         r("frontWing", "up", "Increase front wing"),
         r("frontLsRebound", "down", "Decrease front low-speed rebound"),
-        r("diffPreload", "down", "Decrease differential preload"),
-        r("diffPower", "down", "Decrease differential power locking"),
+        r("diffPreload", "up", "Increase differential preload"),
+        r("diffPower", "up", "Increase differential power locking"),
         r("frontCamber", "down", "Decrease front camber (FWD)", "FWD"),
+        r("rearArb", "up", "Increase rear anti-roll bar"),
+        r("tc", "down", "Decrease traction control level"),
       ],
     },
   },

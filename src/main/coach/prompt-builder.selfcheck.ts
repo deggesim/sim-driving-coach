@@ -1037,6 +1037,10 @@ assert.ok(
     driverFeelSystemPrompt("en"),
     /never call it a base correction/i,
   );
+  // verification method and the driving cause when the data do not confirm
+  assert.match(driverFeelSystemPrompt("en"), /3 laps/);
+  assert.match(driverFeelSystemPrompt("en"), /same fuel/);
+  assert.match(driverFeelSystemPrompt("en"), /too much steering/i);
   const ramp = buildDriverFeelPrompt({
     ...feelInput,
     game: "ams2",

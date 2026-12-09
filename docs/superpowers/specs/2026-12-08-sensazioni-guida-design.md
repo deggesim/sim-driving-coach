@@ -123,3 +123,15 @@ Il commento salvato ha:
 - Sottosterzo in uscita: telemetria "non misurata", nessun nuovo contatore.
 - La forma del canale IPC (nuovo handle o estensione di `session:commentAnalysis`) e il metodo del motore (`createSessionCoachEngine`).
 - Nome e posizione dei file nuovi.
+
+## Aggiornamento 2026-12-09 — confronto con altre guide
+
+Confronto con la "Sim Racing Setup Guide" di Chris Haye (12 video e PDF "Setup Crib Sheet") e con la guida Trinacria Sim Racing, che ne deriva. Tre modifiche alla tabella trascritta dall'Excel, decise dall'utente:
+
+- **Differenziale in trazione e precarico, uscita e centro curva:** direzione invertita rispetto all'Excel. Più bloccaggio = sovrasterzo in trazione (video 09; caso studio del video 12: bloccaggio in trazione dal 60 al 50 % contro il sovrasterzo in trazione). È anche la direzione del passo differenziale della scaletta, che prima il consulto contraddiceva quando quel passo non era corrente. Il bloccaggio in rilascio mantiene la direzione dell'Excel.
+- **Barre antirollio:** anteriore aggiunta in fondo alle celle "ingresso", posteriore in fondo alle celle "uscita" (video 04: la barra anteriore agisce in inserimento, la posteriore da metà curva all'uscita).
+- **Controllo di trazione:** spostato in fondo alle celle "uscita": è un aiuto alla guida, da usare dopo le regolazioni di assetto (video 12).
+
+Due aggiunte al prompt: la frase finale su come verificare la modifica (cambiare solo quella, 3 giri con lo stesso carburante, poi riferire di nuovo la sensazione) e, quando la telemetria non conferma il sintomo, un accenno alla possibile causa di guida (troppo sterzo in inserimento, scalata anticipata o frenata in curva, gas troppo presto o rilascio in uscita).
+
+Non integrati: le pressioni come leva di bilanciamento (le giudica la scaletta sulle temperature) e il rake (il quadro assetto segue Frezza: più rake contro il sottosterzo in inserimento; Chris Haye lo descrive come carico spostato al posteriore).
