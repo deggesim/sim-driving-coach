@@ -52,7 +52,8 @@
       "engine": "engine braking",
       "pressures": "tyre pressures",
       "camber": "camber",
-      "differential": "differential"
+      "differential": "differential",
+      "brakePressure": "brake pressure"
     },
     "area": {
       "springs": "springs",

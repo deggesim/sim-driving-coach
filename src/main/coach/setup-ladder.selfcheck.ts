@@ -286,6 +286,12 @@ const bothLock = stepOf(
 assert.equal(bothLock.status, "fix");
 assert.ok(bothLock.reason.includes("reduce the braking force"));
 assert.equal(
+  bothLock.label,
+  "brake pressure",
+  "a pressure fix is named by its lever",
+);
+assert.equal(stepOf(frontLock, 2).label, "brake bias");
+assert.equal(
   stepOf(ladder(okZone({ lockFramesFront: 8, lockFramesRear: 5 })), 2).status,
   "ok",
   "front over 5 %, rear at 5 %, not twice: still ok",
@@ -736,6 +742,11 @@ setLanguage("it");
 assert.equal(
   readyOf(5, okZone({ avgBrakeTempC: [720, 720, 400, 400] })),
   "Stint analizzabile: 4 giri giudicati. Prima correzione: condotti freni. Puoi metterti in pausa ed eseguire l'analisi.",
+);
+assert.ok(
+  readyOf(5, okZone({ lockFramesFront: 8, lockFramesRear: 6 }))?.includes(
+    "Prima correzione: pressione freni.",
+  ),
 );
 setLanguage("de");
 assert.equal(

@@ -548,6 +548,7 @@ export const computeSetupLadder = (
   // 2 - brake bias
   const bias = ((): LadderStep => {
     const L = "brake bias";
+    const LP = "brake pressure"; // a fix on the pressure is named by its lever
     const hard = sum("hardBrakeFrames");
     if (hard == null) return step(2, L, "na", "braking counters missing");
     if (hard === 0) return step(2, L, "na", "no hard braking");
@@ -594,7 +595,7 @@ export const computeSetupLadder = (
     if (f > LOCK_SHARE && r > LOCK_SHARE)
       return step(
         2,
-        L,
+        LP,
         "fix",
         `${data} → both axles lock: reduce the braking force (brake pressure) ${pctPoints(Math.min(f, r), LOCK_SHARE)}, then redo the bias`,
         [{ param: "Brake Pressure", dir: "down" }],
@@ -844,7 +845,9 @@ export const stintReadyMessage = (
   const area = overview?.areas.find((a) => a.n === overview.current);
   const verdict = current
     ? tm("coach.firstFix", {
-        label: tm(`coach.step.${STEP_KEYS[current.n - 1]}`),
+        label: tm(
+          `coach.step.${current.label === "brake pressure" ? "brakePressure" : STEP_KEYS[current.n - 1]}`,
+        ),
       })
     : area
       ? tm("coach.firstFix", {

@@ -52,7 +52,8 @@
       "engine": "freno motor",
       "pressures": "presiones",
       "camber": "caída",
-      "differential": "diferencial"
+      "differential": "diferencial",
+      "brakePressure": "presión de frenado"
     },
     "area": {
       "springs": "muelles",
