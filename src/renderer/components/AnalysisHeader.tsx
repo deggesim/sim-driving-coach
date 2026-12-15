@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { Badge, Button, Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { formatLapTime } from "../../shared/format";
@@ -43,20 +42,10 @@ const AnalysisHeader = ({
   const working = useSessionStore((s) => s.working);
   const activeSetupId = useSessionStore((s) => s.activeSetupId);
 
-  const [leaderboardMode, setLeaderboardMode] = useState(
-    session?.leaderboard_mode !== 0,
-  );
-  const [fixedSetup, setFixedSetup] = useState(session?.fixed_setup !== 0);
-
-  useEffect(() => {
-    if (!session) return;
-    // eslint-disable-next-line @eslint-react/set-state-in-effect
-    setLeaderboardMode(session.leaderboard_mode !== 0);
-    // eslint-disable-next-line @eslint-react/set-state-in-effect
-    setFixedSetup(session.fixed_setup !== 0);
-    // Solo al cambio di sessione, non ad ogni aggiornamento dell'oggetto
-    // eslint-disable-next-line @eslint-react/exhaustive-deps
-  }, [session?.id]);
+  // Read from the store, not local state: a local copy outlived the write and a
+  // remount re-read the store's stale DB defaults (1/1) as "on".
+  const leaderboardMode = session?.leaderboard_mode !== 0;
+  const fixedSetup = session?.fixed_setup !== 0;
 
   const isR3E = session?.game === "r3e";
 
@@ -84,6 +73,19 @@ const AnalysisHeader = ({
     fixedSetup: boolean;
   }) => {
     if (!session) return;
+    const setFlags = (lb: boolean, fs: boolean): void =>
+      useSessionStore.setState((s) =>
+        s.session?.id === session.id && s.session.game === session.game
+          ? {
+              session: {
+                ...s.session,
+                leaderboard_mode: lb ? 1 : 0,
+                fixed_setup: fs ? 1 : 0,
+              },
+            }
+          : {},
+      );
+    setFlags(next.leaderboardMode, next.fixedSetup);
     window.electronAPI
       .sessionUpdateFlags({
         sessionId: session.id,
@@ -92,8 +94,7 @@ const AnalysisHeader = ({
       })
       .catch((e: unknown) => {
         console.error("[AnalysisHeader] sessionUpdateFlags failed:", e);
-        setLeaderboardMode(session.leaderboard_mode !== 0);
-        setFixedSetup(session.fixed_setup !== 0);
+        setFlags(session.leaderboard_mode !== 0, session.fixed_setup !== 0);
         useIPCStore.getState().setAppError(t("header.flagsError"));
       });
   };
@@ -241,9 +242,10 @@ const AnalysisHeader = ({
                   checked={leaderboardMode}
                   aria-describedby="leaderboard-mode-hint"
                   onChange={(e) => {
-                    const val = e.target.checked;
-                    setLeaderboardMode(val);
-                    updateFlags({ leaderboardMode: val, fixedSetup });
+                    updateFlags({
+                      leaderboardMode: e.target.checked,
+                      fixedSetup,
+                    });
                   }}
                 />
                 <Form.Text id="leaderboard-mode-hint" className="deb-hint">
@@ -258,9 +260,10 @@ const AnalysisHeader = ({
                   checked={fixedSetup}
                   aria-describedby="fixed-setup-hint"
                   onChange={(e) => {
-                    const val = e.target.checked;
-                    setFixedSetup(val);
-                    updateFlags({ leaderboardMode, fixedSetup: val });
+                    updateFlags({
+                      leaderboardMode,
+                      fixedSetup: e.target.checked,
+                    });
                   }}
                 />
                 <Form.Text id="fixed-setup-hint" className="deb-hint">
