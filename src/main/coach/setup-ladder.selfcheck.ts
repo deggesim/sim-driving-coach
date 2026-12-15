@@ -308,6 +308,125 @@ assert.equal(
   "slip missing",
 );
 
+// --- Step 2: held braking (R3E session 84, Druids) ---
+// Six laps at 60, 70, 86, 86, 86, 86 °C: judged = 4-6, warm-up = 1-3. A braking
+// point at zone 10 (@500m): full pedal with a front lock on laps 2-3 (lap 1:
+// full pedal, no lock), then `judgedZone` on the judged laps in `keepIn`.
+const LOCKED: Partial<ZoneData> = {
+  maxBrakePct: 1,
+  maxGLon: 1.69,
+  lockFramesFront: 20,
+};
+const HELD: Partial<ZoneData> = {
+  maxBrakePct: 0.94,
+  maxGLon: 1.62,
+  lockFramesFront: 0,
+};
+const heldLaps = (
+  judgedZone: Partial<ZoneData>,
+  lockZone: Partial<ZoneData> = LOCKED,
+  keepIn = [4, 5, 6],
+): LapRow[] =>
+  [60, 70, 86, 86, 86, 86].map((t, i) => {
+    const n = i + 1;
+    const temps: Partial<ZoneData> = { avgTyreTempCenterC: [t, t, t, t] };
+    const point =
+      n === 1
+        ? { ...lockZone, lockFramesFront: 0 }
+        : n <= 3
+          ? lockZone
+          : keepIn.includes(n)
+            ? judgedZone
+            : null;
+    return mkLap(n, [
+      okZone(temps),
+      ...(point
+        ? [
+            okZone({
+              zone: 10,
+              dist: 500,
+              lockFramesFront: 0,
+              ...temps,
+              ...point,
+            }),
+          ]
+        : []),
+    ]);
+  });
+const heldStep = (laps: LapRow[], extra = {}): LadderStep =>
+  stepOf(
+    computeSetupLadder(laps, new Map(), { fixedSetup: false, ...extra }),
+    2,
+  );
+const held = computeSetupLadder(heldLaps(HELD), new Map(), {
+  fixedSetup: false,
+});
+assert.equal(held.firstJudgedLap, 4, "laps 1-3 are the warm-up");
+assert.equal(held.current, 2);
+const heldFix = stepOf(held, 2);
+assert.equal(heldFix.status, "fix");
+assert.equal(heldFix.label, "brake pressure");
+assert.deepEqual(heldFix.moves, [{ param: "Brake Pressure", dir: "down" }]);
+for (const bit of [
+  "@500m",
+  "94 %",
+  "1.62 g vs 1.69 g",
+  "reduce the brake pressure by 6 points, then redo the bias",
+])
+  assert.ok(heldFix.reason.includes(bit), `held reason has "${bit}"`);
+// Less pedal AND less deceleration: braking less, not holding back (session 78).
+const lessBraking = heldStep(
+  heldLaps(
+    { ...HELD, maxBrakePct: 0.85, maxGLon: 1.4 },
+    {
+      ...LOCKED,
+      maxGLon: 1.7,
+    },
+  ),
+);
+assert.equal(lessBraking.status, "ok");
+assert.equal(lessBraking.label, "brake bias");
+// Still at full pedal on warm tyres: the lock was the cold tyres.
+assert.equal(heldStep(heldLaps({ ...HELD, maxBrakePct: 0.98 })).status, "ok");
+// The point on one judged lap only: not enough laps to judge it.
+assert.equal(heldStep(heldLaps(HELD, LOCKED, [4])).status, "ok");
+// No deceleration channel: nothing to compare, never a NaN.
+const noGLon = heldStep(
+  heldLaps({ ...HELD, maxGLon: undefined }, { ...LOCKED, maxGLon: undefined }),
+);
+assert.equal(noGLon.status, "ok");
+assert.ok(!noGLon.reason.includes("NaN"));
+// The braking start moved by one 50 m zone: still the same point.
+assert.equal(
+  heldStep(heldLaps({ ...HELD, zone: 11, dist: 550 })).status,
+  "fix",
+);
+// A lock on warm tyres: today's bias fix wins.
+const warmLock = heldStep(
+  heldLaps({ maxBrakePct: 1, maxGLon: 1.7, lockFramesFront: 20 }),
+);
+assert.equal(warmLock.label, "brake bias");
+assert.deepEqual(warmLock.moves, [{ param: "Brake Bias", dir: "up" }]);
+// ABS: its own branch, no held-braking fix.
+const withAbs = heldStep(heldLaps({ ...HELD, absHardBrakeFrames: 5 }));
+assert.equal(withAbs.label, "brake bias");
+assert.ok(!withAbs.moves?.some((m) => m.param === "Brake Pressure"));
+// R3E with the pressure already at its minimum: ok, end of range.
+const atMin = heldStep(heldLaps(HELD), {
+  game: "r3e",
+  setupParams: [
+    {
+      category: "Brakes",
+      parameter: "Brake Pressure",
+      value: "80 %",
+      limit: "min",
+    },
+    { category: "Brakes", parameter: "Brake Bias", value: "52.00/48.00%" },
+  ],
+});
+assert.equal(atMin.status, "ok");
+assert.ok(atMin.reason.endsWith("already at end of range"));
+
 // --- Step 2 with ABS ---
 const absUnder = ladder(
   okZone({ absHardBrakeFrames: 30, cornersEntryUnder: 3 }),

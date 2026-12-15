@@ -30,6 +30,12 @@ const BRAKE_MIN_C = 412.5;
 const BRAKE_MAX_C = 687.5;
 const LOCK_SHARE = 0.05; // of the hard-brake frames carrying slip
 const LOCK_RATIO = 2; // one axle locks at least this many times the other
+// Held braking (R3E session 84, Druids, 2026-12-14): a front lock at full pedal
+// on the warm-up laps, then the same deceleration with less pedal on the judged ones.
+const HELD_BRAKE_ON = 0.3; // a zone above this pedal belongs to a braking point
+const FULL_PEDAL = 0.95;
+const HELD_PEDAL_DROP = 0.05; // judged laps stop at least this far below full pedal
+const HELD_DECEL_KEEP = 0.9; // ...keeping this share of the deceleration
 export const ABS_SHARE = 0.2; // of the hard-brake frames; the overview's rake reuses it
 // Size of a percentage move (brake bias, brake pressure) by symptom ÷ threshold.
 // 10 points from 5×, 5 from 3×, 2 from 1.5×, else 1. ABS and the AMS2 ducts
@@ -364,6 +370,85 @@ const judgedOf = (seg: Lap[], leaderboardMode?: boolean): Lap[] => {
   });
 };
 
+type BrakingPoint = {
+  zone: number;
+  dist: number;
+  pedal: number;
+  gLon: number | null;
+  lockFront: number;
+};
+
+/** Runs of consecutive zones above HELD_BRAKE_ON: peak pedal and deceleration, front locks. */
+const brakingPoints = (zones: ZoneData[]): BrakingPoint[] => {
+  const out: BrakingPoint[] = [];
+  let last: number | null = null;
+  for (const z of zones.toSorted((a, b) => a.zone - b.zone)) {
+    if (z.maxBrakePct <= HELD_BRAKE_ON) {
+      last = null;
+      continue;
+    }
+    const cur = out.at(-1);
+    const g = z.maxGLon ?? null;
+    if (cur && last === z.zone - 1) {
+      cur.pedal = Math.max(cur.pedal, z.maxBrakePct);
+      cur.gLon = g == null ? cur.gLon : Math.max(cur.gLon ?? g, g);
+      cur.lockFront += z.lockFramesFront ?? 0;
+    } else
+      out.push({
+        zone: z.zone,
+        dist: z.dist,
+        pedal: z.maxBrakePct,
+        gLon: g,
+        lockFront: z.lockFramesFront ?? 0,
+      });
+    last = z.zone;
+  }
+  return out;
+};
+
+/**
+ * Held braking: a braking point where the front locked at full pedal on a
+ * warm-up lap, while the judged laps (≥ MIN_JUDGED_LAPS of them) stop short of
+ * full pedal without locking and keep the deceleration. The driver is holding
+ * back the pedal: too much braking force. The point with the lowest pedal wins.
+ */
+const heldBraking = (
+  warmup: Lap[],
+  judged: Lap[],
+): { text: string; pedal: number } | null => {
+  const near = (p: BrakingPoint, z: number): boolean =>
+    Math.abs(p.zone - z) <= 1;
+  const locks = warmup
+    .flatMap((l) => brakingPoints(l.zones))
+    .filter((p) => p.lockFront > 0 && p.pedal >= FULL_PEDAL);
+  const judgedPoints = judged.map((l) => brakingPoints(l.zones));
+  const found = [...new Set(locks.map((p) => p.zone))].flatMap((z0) => {
+    const locked = locks.filter((p) => near(p, z0));
+    const matches = judgedPoints.flatMap((ps) => {
+      const p = ps.find((q) => near(q, z0));
+      return p ? [p] : [];
+    });
+    if (matches.length < MIN_JUDGED_LAPS) return [];
+    if (matches.some((p) => p.lockFront > 0)) return [];
+    const pedal = mean(matches.map((p) => p.pedal));
+    if (pedal > 1 - HELD_PEDAL_DROP + 1e-9) return [];
+    const gs = matches.map((p) => p.gLon);
+    const g0s = locked.map((p) => p.gLon);
+    if ([...gs, ...g0s].some((g) => g == null)) return [];
+    const g = mean(gs as number[]);
+    const g0 = mean(g0s as number[]);
+    if (g < HELD_DECEL_KEEP * g0) return [];
+    return [{ dist: locked[0].dist, pedal, g, g0 }];
+  });
+  const best = found.toSorted((a, b) => a.pedal - b.pedal)[0];
+  return best
+    ? {
+        pedal: best.pedal,
+        text: `front locked at full pedal before the tyres settled (@${best.dist}m); on the judged laps the pedal stops at ${pct(best.pedal)} with the same deceleration (${best.g.toFixed(2)} g vs ${best.g0.toFixed(2)} g)`,
+      }
+    : null;
+};
+
 /** The judged laps of the last setup segment: the laps the ladder and the overview judge. */
 export const judgedLapsOfLastSegment = (
   laps: LapRow[],
@@ -600,6 +685,21 @@ export const computeSetupLadder = (
         `${data} → both axles lock: reduce the braking force (brake pressure) ${pctPoints(Math.min(f, r), LOCK_SHARE)}, then redo the bias`,
         [{ param: "Brake Pressure", dir: "down" }],
       );
+    const held = heldBraking(
+      seg.filter((l) => !judged.includes(l)),
+      judged,
+    );
+    if (held) {
+      // Pressure × pedal gives the same force at full pedal: 94 % → 6 points.
+      const n = Math.max(1, Math.round((1 - held.pedal) * 100));
+      return step(
+        2,
+        LP,
+        "fix",
+        `${data}; ${held.text} → reduce the brake pressure by ${n} ${n === 1 ? "point" : "points"}, then redo the bias`,
+        [{ param: "Brake Pressure", dir: "down" }],
+      );
+    }
     return step(2, L, "ok", data);
   })();
 
