@@ -1,3 +1,10 @@
+## [2.9.1](https://github.com/deggesim/sim-driving-coach/compare/v2.9.0...v2.9.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **renderer:** flag Leaderboard e Setup fisso non tornano più a true ([#44](https://github.com/deggesim/sim-driving-coach/issues/44)) ([ee4f1ee](https://github.com/deggesim/sim-driving-coach/commit/ee4f1eeeb3b4428810ff5b05e8dc8269926d1bdb))
+
 # [2.9.0](https://github.com/deggesim/sim-driving-coach/compare/v2.8.2...v2.9.0) (2026-12-09)
 
 
