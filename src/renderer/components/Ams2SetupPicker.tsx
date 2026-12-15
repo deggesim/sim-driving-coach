@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button, Form, Modal, Spinner } from "react-bootstrap";
 import { Trans, useTranslation } from "react-i18next";
 import { localeOf } from "../../shared/i18n";
+import { formatCost } from "../../shared/pricing";
 import type { SetupData } from "../../shared/types";
 import { useSettingsStore } from "../store/settingsStore";
 import Ams2SetupTabs from "./Ams2SetupTabs";
@@ -39,11 +40,13 @@ export const Ams2SetupPicker = ({
 }: Props) => {
   const { t } = useTranslation();
   const language = useSettingsStore((s) => s.language);
+  const showCost = useSettingsStore((s) => s.showCost);
   const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [phase, setPhase] = useState<Phase>("pick");
   const [decodedSetup, setDecodedSetup] = useState<SetupData | null>(null);
+  const [decodeCost, setDecodeCost] = useState<number | null>(null);
   const [setupName, setSetupName] = useState("");
   // Main-process message; "" = no message, show the generic translated one.
   const [error, setError] = useState<string | null>(null);
@@ -92,11 +95,12 @@ export const Ams2SetupPicker = ({
     setPhase("decoding");
     setError(null);
     try {
-      const result = await window.electronAPI.decodeSetup({
+      const { setup, cost } = await window.electronAPI.decodeSetup({
         filenames: Array.from(selected),
         expectedCar,
       });
-      setDecodedSetup(result);
+      setDecodedSetup(setup);
+      setDecodeCost(cost);
       setPhase("verify");
     } catch (e) {
       setError(e instanceof Error ? e.message : "");
@@ -122,6 +126,7 @@ export const Ams2SetupPicker = ({
     setPhase("pick");
     setSelected(new Set());
     setDecodedSetup(null);
+    setDecodeCost(null);
     setSetupName("");
     setError(null);
     onClose();
@@ -306,6 +311,13 @@ export const Ams2SetupPicker = ({
                     expected: expectedCar,
                   })}
                 </Badge>
+              )}
+              {showCost && decodeCost !== null && (
+                <span className="text-dim ms-2" style={{ fontSize: 13 }}>
+                  {t("ams2Picker.visionCost", {
+                    cost: formatCost(decodeCost),
+                  })}
+                </span>
               )}
             </div>
 

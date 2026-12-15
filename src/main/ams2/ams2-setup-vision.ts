@@ -10,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import type { SetupData } from "../../shared/types.js";
 import { tm } from "../i18n-main.js";
+import type { PriceBook } from "../coach/price-book.js";
 
 const AMS2_STEAM_APPID = "1066890";
 const VISION_MODEL = "claude-sonnet-5";
@@ -117,12 +118,14 @@ export const decodeAms2Setup = async ({
   filenames,
   expectedCar,
   apiKey,
+  prices,
 }: {
   screenshotsDir: string;
   filenames: string[];
   expectedCar: string;
   apiKey: string;
-}): Promise<SetupData> => {
+  prices: PriceBook;
+}): Promise<{ setup: SetupData; cost: number | null }> => {
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
   const client = new Anthropic({ apiKey });
 
@@ -184,10 +187,18 @@ export const decodeAms2Setup = async ({
   }
 
   return {
-    carVerified: parsed.carVerified ?? false,
-    carFound: parsed.carFound ?? "",
-    setupText: parsed.setupText ?? "",
-    params: parsed.params ?? [],
-    screenshots: filenames,
-  } as SetupData;
+    setup: {
+      carVerified: parsed.carVerified ?? false,
+      carFound: parsed.carFound ?? "",
+      setupText: parsed.setupText ?? "",
+      params: parsed.params ?? [],
+      screenshots: filenames,
+    } as SetupData,
+    // Screenshots are billed as input tokens, so usage covers the whole call.
+    cost: prices.cost(
+      VISION_MODEL,
+      response.usage.input_tokens,
+      response.usage.output_tokens,
+    ),
+  };
 };

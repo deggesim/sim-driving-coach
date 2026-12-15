@@ -609,6 +609,7 @@
     "dupQuestion": "Vuoi procedere comunque con il decode?",
     "decoding": "Analisi setup in corso con Claude Vision...",
     "carOk": "Auto verificata: {{car}}",
+    "visionCost": "Costo della chiamata a Claude Vision: {{cost}}",
     "carWarn": "Attenzione: auto rilevata \"{{found}}\" — potrebbe non corrispondere a \"{{expected}}\"",
     "namePlaceholder": "es. Qualifica Interlagos baseline",
     "selected": "{{n}} screenshot selezionati",

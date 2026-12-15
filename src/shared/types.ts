@@ -743,7 +743,7 @@ export type ElectronAPI = {
   decodeSetup: (params: {
     filenames: string[];
     expectedCar: string;
-  }) => Promise<SetupData>;
+  }) => Promise<{ setup: SetupData; cost: number | null }>;
 
   // Reader control
   readerReset: (game: GameSource) => Promise<void>;

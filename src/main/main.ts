@@ -2159,12 +2159,14 @@ const setupPipeline = (): void => {
     if (filenames.length === 0) throw new Error("nessuno screenshot");
     const apiKey = getAnthropicApiKey();
     if (!apiKey) throw new Error("API key assente");
-    return decodeAms2Setup({
+    const { setup } = await decodeAms2Setup({
       screenshotsDir,
       filenames,
       expectedCar: sessionCarName(),
       apiKey,
+      prices,
     });
+    return setup;
   };
 
   /** Scrive il setup e lo annuncia. Ricontrolla la sessione perché fra la
@@ -2539,6 +2541,7 @@ const setupPipeline = (): void => {
         filenames,
         expectedCar,
         apiKey,
+        prices,
       });
     },
   );
