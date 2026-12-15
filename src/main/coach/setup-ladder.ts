@@ -424,14 +424,17 @@ const heldBraking = (
   const judgedPoints = judged.map((l) => brakingPoints(l.zones));
   const found = [...new Set(locks.map((p) => p.zone))].flatMap((z0) => {
     const locked = locks.filter((p) => near(p, z0));
+    // Two points within ±1 (a chicane) is ambiguous: that lap does not count.
     const matches = judgedPoints.flatMap((ps) => {
-      const p = ps.find((q) => near(q, z0));
-      return p ? [p] : [];
+      const ns = ps.filter((q) => near(q, z0));
+      return ns.length === 1 ? ns : [];
     });
     if (matches.length < MIN_JUDGED_LAPS) return [];
     if (matches.some((p) => p.lockFront > 0)) return [];
     const pedal = mean(matches.map((p) => p.pedal));
-    if (pedal > 1 - HELD_PEDAL_DROP + 1e-9) return [];
+    // The drop is from the pedal that locked, not from 100 %.
+    const lockPedal = mean(locked.map((p) => p.pedal));
+    if (pedal > lockPedal - HELD_PEDAL_DROP + 1e-9) return [];
     const gs = matches.map((p) => p.gLon);
     const g0s = locked.map((p) => p.gLon);
     if ([...gs, ...g0s].some((g) => g == null)) return [];
@@ -691,7 +694,10 @@ export const computeSetupLadder = (
     );
     if (held) {
       // Pressure × pedal gives the same force at full pedal: 94 % → 6 points.
-      const n = Math.max(1, Math.round((1 - held.pedal) * 100));
+      const n = Math.min(
+        PCT_STEP_MAX,
+        Math.max(1, Math.round((1 - held.pedal) * 100)),
+      );
       return step(
         2,
         LP,

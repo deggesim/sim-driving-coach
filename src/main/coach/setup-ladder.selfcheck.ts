@@ -426,6 +426,43 @@ const atMin = heldStep(heldLaps(HELD), {
 });
 assert.equal(atMin.status, "ok");
 assert.ok(atMin.reason.endsWith("already at end of range"));
+// The cut is capped like every percentage move: 80 % pedal → 10 points, not 20.
+assert.ok(
+  heldStep(heldLaps({ ...HELD, maxBrakePct: 0.8 })).reason.includes(
+    "by 10 points",
+  ),
+);
+// Held back by 1 point from a 96 % lock: no real hold-back, no fix.
+assert.equal(
+  heldStep(
+    heldLaps({ ...HELD, maxBrakePct: 0.95 }, { ...LOCKED, maxBrakePct: 0.96 }),
+  ).status,
+  "ok",
+);
+// Chicane: a lighter point at 10 and the locking one at 12; on the judged laps
+// both start one zone later (11 at 85 %, 13 still at full pedal). Zone 11 is
+// within ±1 of the lock and of nothing else only by accident: ambiguous, no fix.
+const chicane = [60, 70, 86, 86, 86, 86].map((t, i) => {
+  const n = i + 1;
+  const temps: Partial<ZoneData> = { avgTyreTempCenterC: [t, t, t, t] };
+  const pt = (zone: number, over: Partial<ZoneData>) =>
+    okZone({ zone, dist: zone * 50, lockFramesFront: 0, ...temps, ...over });
+  return mkLap(
+    n,
+    n <= 3
+      ? [
+          okZone(temps),
+          pt(10, { maxBrakePct: 0.8, maxGLon: 1.2 }),
+          pt(12, { ...LOCKED, lockFramesFront: n === 1 ? 0 : 20 }),
+        ]
+      : [
+          okZone(temps),
+          pt(11, { maxBrakePct: 0.85, maxGLon: 1.65 }),
+          pt(13, { maxBrakePct: 1, maxGLon: 1.7 }),
+        ],
+  );
+});
+assert.equal(heldStep(chicane).status, "ok", "chicane: still at full pedal");
 
 // --- Step 2 with ABS ---
 const absUnder = ladder(
