@@ -52,7 +52,8 @@
       "engine": "freno motore",
       "pressures": "pressioni",
       "camber": "campanatura",
-      "differential": "differenziale"
+      "differential": "differenziale",
+      "brakePressure": "pressione freni"
     },
     "area": {
       "springs": "molle",
