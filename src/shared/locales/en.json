@@ -609,6 +609,7 @@
     "dupQuestion": "Do you want to proceed with the decode anyway?",
     "decoding": "Analysing setup with Claude Vision...",
     "carOk": "Car verified: {{car}}",
+    "visionCost": "Claude Vision request cost: {{cost}}",
     "carWarn": "Warning: detected car \"{{found}}\" — it may not match \"{{expected}}\"",
     "namePlaceholder": "e.g. Interlagos qualifying baseline",
     "selected": "{{n}} screenshots selected",

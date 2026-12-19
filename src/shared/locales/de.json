@@ -609,6 +609,7 @@
     "dupQuestion": "Trotzdem mit der Dekodierung fortfahren?",
     "decoding": "Setup wird mit Claude Vision analysiert...",
     "carOk": "Auto verifiziert: {{car}}",
+    "visionCost": "Kosten der Claude-Vision-Anfrage: {{cost}}",
     "carWarn": "Achtung: erkanntes Auto \"{{found}}\" — stimmt möglicherweise nicht mit \"{{expected}}\" überein",
     "namePlaceholder": "z. B. Qualifying Interlagos Baseline",
     "selected": "{{n}} Screenshots ausgewählt",
