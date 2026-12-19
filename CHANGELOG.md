@@ -1,3 +1,10 @@
+## [2.12.1](https://github.com/deggesim/sim-driving-coach/compare/v2.12.0...v2.12.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **renderer:** ricarica modelli e voci al salvataggio delle chiavi API ([#47](https://github.com/deggesim/sim-driving-coach/issues/47)) ([b3c5f0a](https://github.com/deggesim/sim-driving-coach/commit/b3c5f0a96bd1808ab527674e1eae02b208f32a76))
+
 # [2.12.0](https://github.com/deggesim/sim-driving-coach/compare/v2.11.0...v2.12.0) (2026-12-19)
 
 
