@@ -76,6 +76,7 @@ import {
   saveTrackMap,
   seedCornersFromLap,
 } from "./db/db.js";
+import { backupDb, migrateLegacyData, resolveDataDir } from "./data-dir.js";
 import { toGameFrame } from "./game-adapter.js";
 import { createLapRecorder } from "./lap-recorder.js";
 import { generateSessionPdfBuffer } from "./pdf-generator.js";
@@ -311,8 +312,20 @@ const enrichSession = (
 // ──────────────────────────────────────────────
 
 const setupPipeline = (): void => {
-  const userDataPath = app.getPath("userData");
+  // Data lives in Documents (separate disk), not in AppData\Roaming: it survives
+  // a Windows reinstall. The old folder is copied once, never deleted.
+  const legacyDataPath = app.getPath("userData");
+  const userDataPath = resolveDataDir(app.getPath("documents"));
+  fs.mkdirSync(userDataPath, { recursive: true });
+  try {
+    if (migrateLegacyData(legacyDataPath, userDataPath))
+      console.log(`[data] migrated ${legacyDataPath} -> ${userDataPath}`);
+  } catch (err) {
+    console.error("[data] migration failed:", err);
+  }
+  app.setPath("userData", userDataPath);
   const db = getDb(userDataPath);
+  backupDb(db, userDataPath);
 
   const getConfig = (key: string): string | undefined =>
     (
@@ -2577,6 +2590,7 @@ const setupPipeline = (): void => {
     r3eReader.stop();
     aceReader.stop();
     ams2Reader.stop();
+    backupDb(db, userDataPath);
     closeDb();
   });
 
