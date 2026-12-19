@@ -1,3 +1,10 @@
+# [2.12.0](https://github.com/deggesim/sim-driving-coach/compare/v2.11.0...v2.12.0) (2026-12-19)
+
+
+### Features
+
+* **renderer:** mostra il costo della chiamata Claude Vision nella modale AMS2 ([#46](https://github.com/deggesim/sim-driving-coach/issues/46)) ([d6acf4d](https://github.com/deggesim/sim-driving-coach/commit/d6acf4dd73a4dad2cf7ce7d37716f18487d149f1))
+
 # [2.11.0](https://github.com/deggesim/sim-driving-coach/compare/v2.10.0...v2.11.0) (2026-12-19)
 
 
