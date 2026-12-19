@@ -1,3 +1,15 @@
+# [2.11.0](https://github.com/deggesim/sim-driving-coach/compare/v2.10.0...v2.11.0) (2026-12-19)
+
+
+### Bug Fixes
+
+* **package:** update allowScripts for better-sqlite3, electron, esbuild, electron-winstaller, and koffi ([f49788d](https://github.com/deggesim/sim-driving-coach/commit/f49788d792063cb54649473bf810c6539e62c3af))
+
+
+### Features
+
+* **db:** keep data in Documents and back up the database daily ([#45](https://github.com/deggesim/sim-driving-coach/issues/45)) ([0a5d015](https://github.com/deggesim/sim-driving-coach/commit/0a5d015efcaa8cb9cc37c801eb990a3c4a99ff38))
+
 # [2.10.0](https://github.com/deggesim/sim-driving-coach/compare/v2.9.1...v2.10.0) (2026-12-15)
 
 
