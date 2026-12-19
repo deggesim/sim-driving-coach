@@ -221,15 +221,20 @@ const SettingsPanel = () => {
   // Live Claude model list, refreshed on mount (empty until loaded / on error).
   const [models, setModels] = useState<AnthropicModelInfo[]>([]);
   const [modelsError, setModelsError] = useState(false);
+  // `modelsReload` is bumped after the API key is saved, so the list follows the key.
+  const [modelsReload, setModelsReload] = useState(0);
   useEffect(() => {
     window.electronAPI
       .anthropicListModels()
-      .then(setModels)
+      .then((list) => {
+        setModels(list);
+        setModelsError(false);
+      })
       .catch((err) => {
         console.error("anthropicListModels failed:", err);
         setModelsError(true);
       });
-  }, []);
+  }, [modelsReload]);
 
   const reportSaveError = useCallback(
     (err: unknown) => {
@@ -290,7 +295,9 @@ const SettingsPanel = () => {
       : modelOptionsSorted;
 
   const handleSaveApiKey = async () => {
-    if (await persist([["anthropicApiKey", apiKey]])) showSaved("apiKey");
+    if (!(await persist([["anthropicApiKey", apiKey]]))) return;
+    showSaved("apiKey");
+    setModelsReload((n) => n + 1);
   };
 
   const handleSaveModel = async () => {
@@ -344,7 +351,9 @@ const SettingsPanel = () => {
       ["azureSpeechKey", azureSpeechKey],
       ["azureRegion", azureRegion],
     ]);
-    if (ok) showSaved("azureKey");
+    if (!ok) return;
+    showSaved("azureKey");
+    if (azureSpeechKey && azureRegion) await handleLoadVoices();
   };
 
   const handleLoadVoices = async () => {
