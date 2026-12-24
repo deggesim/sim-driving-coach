@@ -1,3 +1,5 @@
+## [2.12.3](https://github.com/deggesim/sim-driving-coach/compare/v2.12.2...v2.12.3) (2026-12-24)
+
 ## [2.12.2](https://github.com/deggesim/sim-driving-coach/compare/v2.12.1...v2.12.2) (2026-12-24)
 
 ## [2.12.1](https://github.com/deggesim/sim-driving-coach/compare/v2.12.0...v2.12.1) (2026-12-19)
