@@ -1,6 +1,6 @@
 # Sim Driving Coach
 
-A voice race engineer for sim racing. The app reads the simulator's telemetry in real time, analyses your driving technique and speaks in your headset only when something is wrong. At the end of a session, on request, it prepares a debrief with the Claude API: a short summary with a single suggested change and, if you ask for it, an in-depth analysis.
+A voice race engineer for sim racing. The app records the simulator's telemetry while you drive, analyses your driving technique and your setup, and answers your questions by voice. At the end of a stint, on request, it prepares a debrief with the Claude API: a short summary with a single suggested change and, if you ask for it, an in-depth analysis.
 
 Supported simulators:
 
@@ -12,7 +12,8 @@ Windows only, like the three simulators.
 
 ## Features
 
-- **Voice alerts during the lap**: safety, TC/ABS anomalies and corner-by-corner technique, with thresholds that calibrate themselves over the first laps. No running commentary: it speaks only when needed, always with numbers.
+- **Lap-by-lap driving analysis**: every lap is split into 50 m zones and compared with your own baseline, calibrated over the first laps: late braking, late throttle pickup, coasting, brake/throttle overlap, extra steering under braking, TC or ABS firing where they usually don't, overheating brakes. The findings feed the debrief; nothing is read out while you drive.
+- **Stint-ready cue**: once the stint has enough laps to judge the setup, the engineer tells you it is time to run the analysis (Azure voice).
 - **Voice questions and commands**: one press of a controller button or keyboard key opens the microphone for 5 seconds. Ask the engineer anything, or give a command (`new session`, `close session`, `analyze session`, `acquire setup`).
 - **Two-level debrief**: the numbers (lap deltas, convergence, alert counts, driver-aid durations) are computed by the code; Claude explains them without recomputing them. The summary comes first, the deep dive only if you ask for it.
 - **Setup advice one change at a time**: first the base setup (brake ducts, brake balance, engine braking, tyre pressures, camber, differential), then the chassis (springs, ride heights and rake, bump stops, third springs, dampers, anti-roll bars, toe, aerodynamics). Each analysis proposes a single change, on the first item that needs fixing. Details (in Italian) in [docs/setup-dalla-telemetria.md](docs/setup-dalla-telemetria.md).
@@ -40,7 +41,7 @@ Data (the session database and daily backups) is stored in `Documents\sim-drivin
 1. Start the simulator and get on track.
 2. Press **New session**, pick the game and confirm: the app waits for the first data from the simulator.
 3. Load the setup from **Setup management** or with the `acquire setup` voice command.
-4. Drive: laps are added to the table and alerts reach your headset.
+4. Drive: laps are added to the table, and the engineer tells you when the stint is ready to analyse.
 5. Press **Run analysis** for the summary, then **Show deep-dive analysis** if you want the details.
 6. End the session when you are done; you can reopen it from the session list.
 
